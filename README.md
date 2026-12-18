@@ -72,7 +72,7 @@ l'adresse que vous tapez dans le navigateur pour ouvrir HA).
    créer un utilisateur dédié, par exemple `jstock`, avec seulement ces deux droits.
 2. Enregistrez ce compte une fois et testez la copie :
    ```powershell
-   .\sync_jstock.ps1 -FtpHost 192.168.1.20 -SaveFtpCredential
+   .\sync_jstock.ps1 -FtpHost 192.168.1.20 -Country France -SaveFtpCredential
    ```
    Une fenêtre Windows demande le nom d'utilisateur et le mot de passe de
    l'add-on FTP. Ils sont enregistrés chiffrés dans
@@ -85,7 +85,7 @@ l'adresse que vous tapez dans le navigateur pour ouvrir HA).
    l'add-on impose le FTPS).
 3. Automatisez avec une tâche planifiée (chaque jour à 19 h et à l'ouverture de session) :
    ```powershell
-   .\install_task.ps1 -At "19:00" -FtpHost 192.168.1.20
+   .\install_task.ps1 -At "19:00" -FtpHost 192.168.1.20 -Country France
    ```
 
 **Option B, add-on Samba share**
