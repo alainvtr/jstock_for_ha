@@ -101,7 +101,7 @@ class JStockConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(folder)
         self._abort_if_unique_id_configured()
         return self.async_create_entry(
-            title=f"JStock {name}",
+            title=f"JStock for HA – {name}",
             data={CONF_PATH: folder, CONF_PORTFOLIO: name},
             options=self._options,
         )

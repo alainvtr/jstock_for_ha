@@ -1,8 +1,11 @@
-# JStock pour Home Assistant
+# JStock for HA
 
 Intégration Home Assistant qui affiche un portefeuille boursier tenu dans
 [JStock](https://jstock.org) : valeur, plus-values, cours du jour, quantités,
 PRU et dividendes.
+
+> Projet personnel et non officiel, sans lien avec l'auteur de JStock.
+> « JStock » désigne ici le logiciel dont on lit les fichiers.
 
 ## Comment ça marche
 
@@ -73,12 +76,12 @@ dans `C:\Program Files\JStock\jstock.exe`. Le fichier
 
 **Avec HACS** : HACS > menu ⋮ > Dépôts personnalisés > ajoutez
 `https://github.com/alainvtr/jstock_for_ha` (type « Intégration »), installez
-« JStock », puis redémarrez Home Assistant.
+« JStock for HA », puis redémarrez Home Assistant.
 
 **À la main** : copiez `custom_components/jstock` dans `/config/custom_components/`
 et redémarrez.
 
-Puis Paramètres > Appareils et services > Ajouter une intégration > **JStock** :
+Puis Paramètres > Appareils et services > Ajouter une intégration > **JStock for HA** :
 
 * **Dossier** : `/share/jstock` (ou le dossier d'un portefeuille). S'il y a
   plusieurs portefeuilles, l'assistant vous demande lequel suivre ; ajoutez

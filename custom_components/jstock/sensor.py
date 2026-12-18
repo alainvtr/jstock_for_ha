@@ -134,7 +134,7 @@ class JStockSummarySensor(_Base):
         self._attr_device_info = DeviceInfo(
             identifiers={self.portfolio_device},
             name=f"Portefeuille {entry.data.get(CONF_PORTFOLIO, 'JStock')}",
-            manufacturer="JStock",
+            manufacturer="JStock for HA",
             entry_type=DeviceEntryType.SERVICE,
         )
         self._apply_kind(description.kind, portfolio_currency(coordinator.data))
@@ -202,7 +202,7 @@ class JStockPositionSensor(_Base):
             identifiers={(DOMAIN, f"{entry_id}_{code}")},
             name=position.name,
             model=code,
-            manufacturer="JStock",
+            manufacturer="JStock for HA",
             entry_type=DeviceEntryType.SERVICE,
             via_device=self.portfolio_device,
         )

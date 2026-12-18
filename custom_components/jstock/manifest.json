@@ -1,6 +1,6 @@
 {
   "domain": "jstock",
-  "name": "JStock",
+  "name": "JStock for HA",
   "codeowners": ["@alainvtr"],
   "config_flow": true,
   "dependencies": [],

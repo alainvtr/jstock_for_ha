@@ -40,7 +40,7 @@ async def test_full_setup(hass, fixture_dir):
     # On donne le dossier parent : un seul portefeuille trouvé, pas de 2e étape.
     result = await _setup(hass, fixture_dir.parent)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "JStock portefeuille_exemple"
+    assert result["title"] == "JStock for HA – portefeuille_exemple"
     await hass.async_block_till_done()
 
     value = hass.states.get("sensor.portefeuille_portefeuille_exemple_value")
