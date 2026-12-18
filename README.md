@@ -41,12 +41,25 @@ Copiez le dossier `tools\windows` sur le PC et ouvrez PowerShell dedans.
 
 **Option A, add-on FTP**
 
-1. Dans la configuration de l'add-on FTP, vérifiez que votre utilisateur a
-   accès au dossier `share` (option `share: true`).
-2. Enregistrez le compte FTP une fois (il est chiffré pour votre session Windows) et testez :
+Dans les commandes ci-dessous, `192.168.1.20` est un **exemple** : mettez
+l'adresse IP de votre Home Assistant (Paramètres > Système > Réseau, ou
+l'adresse que vous tapez dans le navigateur pour ouvrir HA).
+
+1. Ouvrez l'add-on FTP, onglet **Configuration**. Le compte à utiliser est un
+   des utilisateurs de la liste `users` : son `username` et son `password`.
+   Vérifiez que cet utilisateur a `share: true` (accès au dossier `share`).
+   Vous pouvez aussi créer un utilisateur dédié, par exemple `jstock`, avec
+   seulement `share: true`.
+2. Enregistrez ce compte une fois et testez la copie :
    ```powershell
    .\sync_jstock.ps1 -FtpHost 192.168.1.20 -SaveFtpCredential
    ```
+   Une fenêtre Windows demande le nom d'utilisateur et le mot de passe de
+   l'add-on FTP. Ils sont enregistrés chiffrés dans
+   `%LOCALAPPDATA%\jstock_ftp.xml`, lisibles seulement par votre compte Windows.
+   Les fois suivantes, `-SaveFtpCredential` est inutile. Remettez-le seulement
+   si le mot de passe change.
+
    Le script envoie les fichiers dans `share/jstock/<portefeuille>/`
    (`-FtpPath` pour changer, `-FtpPort` si le port n'est pas 21, `-FtpSsl` si
    l'add-on impose le FTPS).
