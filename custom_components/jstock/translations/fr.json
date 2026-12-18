@@ -3,11 +3,14 @@
     "step": {
       "user": {
         "title": "Portefeuille JStock",
-        "description": "Indiquez le dossier où sont copiés les fichiers JStock (buyportfolio.csv, etc.), par exemple /share/jstock.",
+        "description": "Dossier où le script de copie dépose les fichiers JStock. Chaque portefeuille a son sous-dossier, par exemple `{example}`. Indiquez le dossier parent (`/share/jstock`) : s'il contient plusieurs portefeuilles, vous choisirez ensuite lequel suivre.",
         "data": {
           "path": "Dossier",
           "quote_source": "Source des cours",
           "scan_interval": "Intervalle de mise à jour"
+        },
+        "data_description": {
+          "path": "Dossier parent des portefeuilles, ou directement le dossier d'un portefeuille."
         }
       },
       "portfolio": {
@@ -18,7 +21,8 @@
       }
     },
     "error": {
-      "no_portfolio": "Aucun fichier buyportfolio.csv trouvé dans ce dossier."
+      "folder_not_found": "Ce dossier n'existe pas. Lancez d'abord le script de copie depuis le PC (voir le README), puis réessayez.",
+      "no_portfolio": "Aucun portefeuille trouvé : il faut un fichier buyportfolio.csv dans ce dossier ou dans un sous-dossier (ex. /share/jstock/My Portfolio/). Lancez d'abord le script de copie depuis le PC."
     },
     "abort": {
       "already_configured": "Ce portefeuille est déjà configuré."

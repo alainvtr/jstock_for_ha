@@ -72,6 +72,24 @@ tâche ouvre JStock, le laisse recharger la sauvegarde Drive (90 s par défaut,
 dans `C:\Program Files\JStock\jstock.exe`. Le fichier
 `%LOCALAPPDATA%\jstock_sync.log` garde la trace de chaque copie.
 
+**Où arrivent les fichiers.** Le script recrée dans Home Assistant un
+sous-dossier par portefeuille JStock, avec le même nom que dans JStock :
+
+```
+/share/jstock/
+├── My Portfolio/            ← un portefeuille
+│   ├── buyportfolio.csv
+│   ├── sellportfolio.csv
+│   ├── dividendsummary.csv
+│   ├── depositsummary.csv
+│   └── portfolio-real-time-info.json
+└── PEA/                     ← un 2e portefeuille éventuel
+    └── ...
+```
+
+Lancez le script **avant** d'ajouter l'intégration. Inutile de déposer les fichiers
+à la main. Si vous le faites quand même, respectez ce rangement par sous-dossier.
+
 ### 2. Installer l'intégration
 
 **Avec HACS** : HACS > menu ⋮ > Dépôts personnalisés > ajoutez
@@ -83,9 +101,11 @@ et redémarrez.
 
 Puis Paramètres > Appareils et services > Ajouter une intégration > **JStock for HA** :
 
-* **Dossier** : `/share/jstock` (ou le dossier d'un portefeuille). S'il y a
-  plusieurs portefeuilles, l'assistant vous demande lequel suivre ; ajoutez
-  l'intégration plusieurs fois pour en suivre plusieurs.
+* **Dossier** : `/share/jstock`, le dossier parent, même s'il ne contient que des
+  sous-dossiers. L'intégration cherche les portefeuilles dedans. S'il y en a
+  plusieurs, l'assistant vous demande lequel suivre ; ajoutez l'intégration une
+  fois par portefeuille pour en suivre plusieurs. L'appareil créé porte le nom du
+  sous-dossier (« Portefeuille My Portfolio »).
 * **Source des cours** : *Yahoo Finance* (cours en direct, avec repli sur les
   cours JStock si Yahoo ne répond pas) ou *Derniers cours enregistrés par JStock*.
 * **Intervalle** : 15 minutes par défaut. Les fichiers sont relus à chaque fois.

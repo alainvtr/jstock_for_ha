@@ -3,11 +3,14 @@
     "step": {
       "user": {
         "title": "JStock portfolio",
-        "description": "Folder where the JStock files (buyportfolio.csv, ...) are copied, e.g. /share/jstock.",
+        "description": "Folder where the copy script puts the JStock files. Each portfolio has its own subfolder, e.g. `{example}`. Enter the parent folder (`/share/jstock`): if it holds several portfolios you will pick one next.",
         "data": {
           "path": "Folder",
           "quote_source": "Price source",
           "scan_interval": "Update interval"
+        },
+        "data_description": {
+          "path": "Parent folder of the portfolios, or the folder of one portfolio."
         }
       },
       "portfolio": {
@@ -18,7 +21,8 @@
       }
     },
     "error": {
-      "no_portfolio": "No buyportfolio.csv found in this folder."
+      "folder_not_found": "This folder does not exist. Run the copy script on the PC first (see README), then retry.",
+      "no_portfolio": "No portfolio found: a buyportfolio.csv file is needed in this folder or a subfolder (e.g. /share/jstock/My Portfolio/). Run the copy script on the PC first."
     },
     "abort": {
       "already_configured": "This portfolio is already configured."

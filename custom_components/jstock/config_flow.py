@@ -69,7 +69,9 @@ class JStockConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_QUOTE_SOURCE: user_input[CONF_QUOTE_SOURCE],
                 CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
             }
-            if not self._folders:
+            if not await self.hass.async_add_executor_job(Path(user_input[CONF_PATH]).is_dir):
+                errors[CONF_PATH] = "folder_not_found"
+            elif not self._folders:
                 errors[CONF_PATH] = "no_portfolio"
             elif len(self._folders) == 1:
                 name = next(iter(self._folders))
@@ -80,7 +82,12 @@ class JStockConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {vol.Required(CONF_PATH, default=DEFAULT_PATH): str}
         ).extend(_options_schema(user_input or {}).schema)
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"example": "/share/jstock/My Portfolio/buyportfolio.csv"},
+        )
 
     async def async_step_portfolio(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

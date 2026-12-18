@@ -34,6 +34,8 @@ async def test_bad_folder(hass, tmp_path):
     result = await _setup(hass, tmp_path)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_PATH: "no_portfolio"}
+    result = await _setup(hass, tmp_path / "absent")
+    assert result["errors"] == {CONF_PATH: "folder_not_found"}
 
 
 async def test_full_setup(hass, fixture_dir):
