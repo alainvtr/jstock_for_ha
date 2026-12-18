@@ -81,26 +81,29 @@
       "cash": {
         "name": "Espèces"
       },
-      "price": {
-        "name": "Cours"
-      },
       "position_value": {
-        "name": "Valeur"
-      },
-      "units": {
-        "name": "Quantité"
-      },
-      "pru": {
-        "name": "PRU"
-      },
-      "gain": {
-        "name": "Plus-value"
-      },
-      "gain_percent": {
-        "name": "Plus-value en pourcentage"
+        "name": "{stock} – valeur"
       },
       "position_dividends": {
-        "name": "Dividendes"
+        "name": "{stock} – dividendes"
+      },
+      "position_price": {
+        "name": "{stock} – cours"
+      },
+      "position_units": {
+        "name": "{stock} – quantité"
+      },
+      "position_pru": {
+        "name": "{stock} – PRU"
+      },
+      "position_gain": {
+        "name": "{stock} – plus-value"
+      },
+      "position_gain_percent": {
+        "name": "{stock} – plus-value en pourcentage"
+      },
+      "position_day_change_percent": {
+        "name": "{stock} – variation du jour en pourcentage"
       }
     }
   }

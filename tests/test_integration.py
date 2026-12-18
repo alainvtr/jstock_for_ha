@@ -49,7 +49,12 @@ async def test_full_setup(hass, fixture_dir):
     assert value.attributes["unit_of_measurement"] == "EUR"
     assert len(value.attributes["positions"]) == 3
 
-    pru = hass.states.get("sensor.air_liquide_sa_average_cost")
+    from homeassistant.helpers import device_registry as dr
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 1
+
+    pru = hass.states.get("sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost")
     assert pru is not None, sorted(s.entity_id for s in hass.states.async_all())
     assert float(pru.state) == 125.0
 
@@ -102,3 +107,27 @@ async def test_dashboard_templates_render(hass, fixture_dir):
     assert "11 825.00 EUR" in rendered[0]
     assert "Air Liquide SA" in rendered[1]
     print(*rendered, sep="\n-----\n")
+
+
+
+async def test_old_devices_removed(hass, fixture_dir):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from homeassistant.helpers import device_registry as dr
+
+    folder = str(fixture_dir)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_PATH: folder, "portfolio": "x"},
+        options={CONF_QUOTE_SOURCE: QUOTE_SOURCE_JSTOCK, CONF_SCAN_INTERVAL: 15},
+        unique_id=folder,
+    )
+    entry.add_to_hass(hass)
+    registry = dr.async_get(hass)
+    registry.async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.entry_id)})
+    old = registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, f"{entry.entry_id}_AI.PA")}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(old.id) is None
+    assert len(dr.async_entries_for_config_entry(registry, entry.entry_id)) == 1

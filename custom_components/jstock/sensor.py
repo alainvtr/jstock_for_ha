@@ -55,13 +55,13 @@ SUMMARY_SENSORS: tuple[SummaryDescription, ...] = (
 )
 
 POSITION_SENSORS: tuple[PositionDescription, ...] = (
-    PositionDescription(key="price", translation_key="price", value_fn=lambda p: p.price),
+    PositionDescription(key="price", translation_key="position_price", value_fn=lambda p: p.price),
     PositionDescription(key="value", translation_key="position_value", value_fn=lambda p: p.value),
-    PositionDescription(key="units", translation_key="units", kind="units", value_fn=lambda p: p.units),
-    PositionDescription(key="pru", translation_key="pru", value_fn=lambda p: p.pru),
-    PositionDescription(key="gain", translation_key="gain", value_fn=lambda p: p.gain),
-    PositionDescription(key="gain_percent", translation_key="gain_percent", kind=PERCENT, value_fn=lambda p: p.gain_percent),
-    PositionDescription(key="day_change_percent", translation_key="day_change_percent", kind=PERCENT, value_fn=lambda p: p.day_change_percent),
+    PositionDescription(key="units", translation_key="position_units", kind="units", value_fn=lambda p: p.units),
+    PositionDescription(key="pru", translation_key="position_pru", value_fn=lambda p: p.pru),
+    PositionDescription(key="gain", translation_key="position_gain", value_fn=lambda p: p.gain),
+    PositionDescription(key="gain_percent", translation_key="position_gain_percent", kind=PERCENT, value_fn=lambda p: p.gain_percent),
+    PositionDescription(key="day_change_percent", translation_key="position_day_change_percent", kind=PERCENT, value_fn=lambda p: p.day_change_percent),
     PositionDescription(key="dividends", translation_key="position_dividends", value_fn=lambda p: p.dividends_total),
 )
 
@@ -198,14 +198,9 @@ class JStockPositionSensor(_Base):
         position = coordinator.data.positions[code]
         entry_id = coordinator.config_entry.entry_id
         self._attr_unique_id = f"{entry_id}_{code}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry_id}_{code}")},
-            name=position.name,
-            model=code,
-            manufacturer="JStock for HA",
-            entry_type=DeviceEntryType.SERVICE,
-            via_device=self.portfolio_device,
-        )
+        # Toutes les lignes sont rattachées à l'appareil du portefeuille.
+        self._attr_device_info = DeviceInfo(identifiers={self.portfolio_device})
+        self._attr_translation_placeholders = {"stock": position.name}
         self._apply_kind(description.kind, position.currency or portfolio_currency(coordinator.data))
 
     @property

@@ -81,26 +81,29 @@
       "cash": {
         "name": "Cash"
       },
-      "price": {
-        "name": "Price"
-      },
       "position_value": {
-        "name": "Value"
-      },
-      "units": {
-        "name": "Units"
-      },
-      "pru": {
-        "name": "Average cost"
-      },
-      "gain": {
-        "name": "Gain"
-      },
-      "gain_percent": {
-        "name": "Gain percentage"
+        "name": "{stock} value"
       },
       "position_dividends": {
-        "name": "Dividends"
+        "name": "{stock} dividends"
+      },
+      "position_price": {
+        "name": "{stock} price"
+      },
+      "position_units": {
+        "name": "{stock} units"
+      },
+      "position_pru": {
+        "name": "{stock} average cost"
+      },
+      "position_gain": {
+        "name": "{stock} gain"
+      },
+      "position_gain_percent": {
+        "name": "{stock} gain percentage"
+      },
+      "position_day_change_percent": {
+        "name": "{stock} day change percentage"
       }
     }
   }

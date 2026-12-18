@@ -98,14 +98,17 @@ Les instructions sont en tête du fichier.
 
 ## Capteurs créés
 
-**Appareil « Portefeuille <nom> »** : valeur, prix de revient, plus-value
+Tout est regroupé sur un seul appareil **« Portefeuille <nom> »** :
+
+**Synthèse** : valeur, prix de revient, plus-value
 latente (€ et %), variation du jour (€ et %), plus-values réalisées,
 dividendes cumulés / de l'année / sur 12 mois, performance totale
 (latente + réalisée + dividendes), espèces (désactivé par défaut).
 Le capteur « Valeur » porte aussi en attributs la liste des lignes et la synthèse.
 
-**Un appareil par valeur détenue** : cours, valeur, quantité, PRU,
-plus-value (€ et %), variation du jour %, dividendes cumulés.
+**Pour chaque valeur détenue**, sur ce même appareil : cours, valeur,
+quantité, PRU, plus-value (€ et %), variation du jour %, dividendes cumulés
+(par exemple « Air Liquide SA – PRU »).
 
 ## Calculs
 
