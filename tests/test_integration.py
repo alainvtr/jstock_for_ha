@@ -144,3 +144,15 @@ async def test_statistics_only_where_useful(hass, fixture_dir):
     assert "state_class" not in hass.states.get(
         "sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost"
     ).attributes
+
+
+def test_view_file_matches_dashboard():
+    """La vue seule (jstock_view.yaml) reste identique à celle du tableau complet."""
+    from pathlib import Path
+
+    import yaml
+
+    folder = Path(__file__).parents[1] / "dashboards"
+    full = yaml.safe_load((folder / "jstock.yaml").read_text())
+    view = yaml.safe_load((folder / "jstock_view.yaml").read_text())
+    assert full["views"][0] == view

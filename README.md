@@ -112,9 +112,18 @@ Puis Paramètres > Appareils et services > Ajouter une intégration > **JStock f
 
 ### 3. Tableau de bord
 
-Le fichier [`dashboards/jstock.yaml`](dashboards/jstock.yaml) contient un
-tableau de bord prêt à coller (synthèse, tableau des lignes, graphique).
-Les instructions sont en tête du fichier.
+Deux fichiers au même contenu, au choix :
+
+* [`dashboards/jstock.yaml`](dashboards/jstock.yaml) : un **tableau de bord
+  séparé** « Bourse » (Paramètres > Tableaux de bord > Ajouter, puis éditeur de
+  configuration brute).
+* [`dashboards/jstock_view.yaml`](dashboards/jstock_view.yaml) : un **onglet**
+  « Portefeuille » à ajouter à un tableau de bord existant, par exemple celui
+  par défaut : crayon > « + » à droite des onglets > menu ⋮ > « Modifier en
+  YAML », puis collez le fichier.
+
+Dans les deux cas, seul le graphique nomme un capteur : remplacez
+`sensor.portefeuille_my_portfolio_valeur` par le vôtre.
 
 ## Capteurs créés
 
