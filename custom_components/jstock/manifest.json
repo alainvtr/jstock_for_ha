@@ -1,0 +1,13 @@
+{
+  "domain": "jstock",
+  "name": "JStock",
+  "codeowners": ["@alainvtr"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/alainvtr/jstock_for_ha",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/alainvtr/jstock_for_ha/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

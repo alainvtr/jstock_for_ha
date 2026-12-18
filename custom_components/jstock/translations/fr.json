@@ -1,0 +1,107 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Portefeuille JStock",
+        "description": "Indiquez le dossier où sont copiés les fichiers JStock (buyportfolio.csv, etc.), par exemple /share/jstock.",
+        "data": {
+          "path": "Dossier",
+          "quote_source": "Source des cours",
+          "scan_interval": "Intervalle de mise à jour"
+        }
+      },
+      "portfolio": {
+        "title": "Choix du portefeuille",
+        "data": {
+          "portfolio": "Portefeuille"
+        }
+      }
+    },
+    "error": {
+      "no_portfolio": "Aucun fichier buyportfolio.csv trouvé dans ce dossier."
+    },
+    "abort": {
+      "already_configured": "Ce portefeuille est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options JStock",
+        "data": {
+          "quote_source": "Source des cours",
+          "scan_interval": "Intervalle de mise à jour"
+        }
+      }
+    }
+  },
+  "selector": {
+    "quote_source": {
+      "options": {
+        "yahoo": "Yahoo Finance (en direct, repli sur JStock)",
+        "jstock": "Derniers cours enregistrés par JStock"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "value": {
+        "name": "Valeur"
+      },
+      "cost": {
+        "name": "Prix de revient"
+      },
+      "unrealized_gain": {
+        "name": "Plus-value latente"
+      },
+      "unrealized_gain_percent": {
+        "name": "Plus-value latente en pourcentage"
+      },
+      "day_change": {
+        "name": "Variation du jour"
+      },
+      "day_change_percent": {
+        "name": "Variation du jour en pourcentage"
+      },
+      "realized_gain": {
+        "name": "Plus-values réalisées"
+      },
+      "dividends_total": {
+        "name": "Dividendes cumulés"
+      },
+      "dividends_year": {
+        "name": "Dividendes de l'année"
+      },
+      "dividends_12_months": {
+        "name": "Dividendes 12 mois"
+      },
+      "total_return": {
+        "name": "Performance totale"
+      },
+      "cash": {
+        "name": "Espèces"
+      },
+      "price": {
+        "name": "Cours"
+      },
+      "position_value": {
+        "name": "Valeur"
+      },
+      "units": {
+        "name": "Quantité"
+      },
+      "pru": {
+        "name": "PRU"
+      },
+      "gain": {
+        "name": "Plus-value"
+      },
+      "gain_percent": {
+        "name": "Plus-value en pourcentage"
+      },
+      "position_dividends": {
+        "name": "Dividendes"
+      }
+    }
+  }
+}

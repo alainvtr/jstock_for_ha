@@ -1,0 +1,74 @@
+# Tableau de bord JStock pour Home Assistant
+#
+# Installation : Paramètres > Tableaux de bord > Ajouter un tableau de bord
+# > « Nouveau tableau de bord à partir de zéro », ouvrez-le, menu ⋮ > Modifier
+# > menu ⋮ > Éditeur de configuration brute, puis collez ce fichier.
+#
+# Les deux cartes Markdown trouvent toutes seules le capteur du portefeuille :
+# rien à modifier. Seul le graphique du bas nomme un capteur : remplacez
+# sensor.portefeuille_my_portfolio_valeur par le vôtre (Paramètres > Appareils
+# et services > JStock > Portefeuille ... > capteur « Valeur »).
+
+title: Bourse
+views:
+  - title: Portefeuille
+    path: portefeuille
+    icon: mdi:chart-line
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |
+              {% set ns = namespace(e=none) %}
+              {% for e in integration_entities('jstock') if state_attr(e, 'synthese') %}{% set ns.e = e %}{% endfor %}
+              {% if ns.e is none %}
+              Aucun portefeuille JStock trouvé.
+              {% else %}
+              {% set s = state_attr(ns.e, 'synthese') %}
+              {% set c = state_attr(ns.e, 'unit_of_measurement') %}
+              {% macro eur(v) %}{{ '{:,.2f}'.format(v | float(0)).replace(',', ' ') }} {{ c }}{% endmacro %}
+              {% macro sign(v) %}{{ '🟢 +' if v | float(0) >= 0 else '🔴 ' }}{% endmacro %}
+              ## {{ eur(s.valeur) }}
+
+              | | |
+              |---|---:|
+              | Variation du jour | {{ sign(s.variation_jour) }}{{ eur(s.variation_jour) }} ({{ '%+.2f' | format(s.variation_jour_pct | float(0)) }} %) |
+              | Plus-value latente | {{ sign(s.plus_value_latente) }}{{ eur(s.plus_value_latente) }} ({{ '%+.2f' | format(s.plus_value_latente_pct | float(0)) }} %) |
+              | Prix de revient | {{ eur(s.prix_de_revient) }} |
+              | Plus-values réalisées | {{ eur(s.plus_values_realisees) }} |
+              | Dividendes {{ now().year }} | {{ eur(s.dividendes_annee) }} |
+              | Dividendes cumulés | {{ eur(s.dividendes_total) }} |
+              | **Performance totale** | **{{ eur(s.performance_totale) }}** |
+
+              <sub>Cours : {{ state_attr(ns.e, 'source_cours') }} · mis à jour le {{ as_local(states[ns.e].last_updated).strftime('%d/%m à %H:%M') }}</sub>
+              {% endif %}
+
+      - type: grid
+        column_span: 2
+        cards:
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |
+              {% set ns = namespace(e=none) %}
+              {% for e in integration_entities('jstock') if state_attr(e, 'positions') %}{% set ns.e = e %}{% endfor %}
+              {% if ns.e is not none %}
+              | Valeur | Qté | PRU | Cours | Jour | Montant | +/- value | Div. |
+              |:---|---:|---:|---:|---:|---:|---:|---:|
+              {% for p in state_attr(ns.e, 'positions') -%}
+              | **{{ p.nom }}** | {{ p.quantite | int }} | {{ '%.2f' | format(p.pru | float(0)) }} | {{ p.cours }} | {{ '%+.2f' | format(p.variation_jour_pct | float(0)) }} % | {{ '%.0f' | format(p.valeur | float(0)) }} | {{ '🟢' if p.plus_value | float(0) >= 0 else '🔴' }} {{ '%+.0f' | format(p.plus_value | float(0)) }} ({{ '%+.1f' | format(p.plus_value_pct | float(0)) }} %) | {{ '%.0f' | format(p.dividendes | float(0)) }} |
+              {% endfor %}
+              {% endif %}
+
+      - type: grid
+        column_span: 3
+        cards:
+          - type: history-graph
+            title: Valeur du portefeuille
+            hours_to_show: 720
+            entities:
+              - entity: sensor.portefeuille_my_portfolio_valeur

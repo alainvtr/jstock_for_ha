@@ -1,0 +1,104 @@
+"""Tests dans un vrai Home Assistant (nécessite pytest-homeassistant-custom-component)."""
+
+import pytest
+
+pytest.importorskip("pytest_homeassistant_custom_component")
+
+from homeassistant import config_entries  # noqa: E402
+from homeassistant.data_entry_flow import FlowResultType  # noqa: E402
+
+from custom_components.jstock.const import (  # noqa: E402
+    CONF_PATH,
+    CONF_QUOTE_SOURCE,
+    CONF_SCAN_INTERVAL,
+    DOMAIN,
+    QUOTE_SOURCE_JSTOCK,
+)
+
+
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations):
+    yield
+
+
+async def _setup(hass, path):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_PATH: str(path), CONF_QUOTE_SOURCE: QUOTE_SOURCE_JSTOCK, CONF_SCAN_INTERVAL: 15},
+    )
+
+
+async def test_bad_folder(hass, tmp_path):
+    result = await _setup(hass, tmp_path)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_PATH: "no_portfolio"}
+
+
+async def test_full_setup(hass, fixture_dir):
+    # On donne le dossier parent : un seul portefeuille trouvé, pas de 2e étape.
+    result = await _setup(hass, fixture_dir.parent)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "JStock portefeuille_exemple"
+    await hass.async_block_till_done()
+
+    value = hass.states.get("sensor.portefeuille_portefeuille_exemple_value")
+    assert value is not None, [s.entity_id for s in hass.states.async_all()]
+    assert float(value.state) == 3400 + 7500 + 925
+    assert value.attributes["unit_of_measurement"] == "EUR"
+    assert len(value.attributes["positions"]) == 3
+
+    pru = hass.states.get("sensor.air_liquide_sa_average_cost")
+    assert pru is not None, sorted(s.entity_id for s in hass.states.async_all())
+    assert float(pru.state) == 125.0
+
+    div = hass.states.get("sensor.portefeuille_portefeuille_exemple_dividends_this_year")
+    assert float(div.state) == 60
+    assert div.attributes["par_annee"]["2025"] == 150
+
+
+async def test_choose_portfolio_and_options(hass, fixture_dir, tmp_path):
+    import shutil
+
+    for name in ("Actions", "PEA"):
+        shutil.copytree(fixture_dir, tmp_path / "France" / "portfolios" / name)
+    result = await _setup(hass, tmp_path)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "portfolio"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"portfolio": "PEA"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_PATH].endswith("PEA")
+    await hass.async_block_till_done()
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_QUOTE_SOURCE: QUOTE_SOURCE_JSTOCK, CONF_SCAN_INTERVAL: 30}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.runtime_data.update_interval.total_seconds() == 1800
+
+
+async def test_dashboard_templates_render(hass, fixture_dir):
+    """Les cartes Markdown du tableau de bord fourni s'affichent sans erreur."""
+    from pathlib import Path
+
+    import yaml
+    from homeassistant.helpers.template import Template
+
+    await _setup(hass, fixture_dir.parent)
+    await hass.async_block_till_done()
+
+    dashboard = yaml.safe_load((Path(__file__).parents[1] / "dashboards" / "jstock.yaml").read_text())
+    cards = [
+        card
+        for section in dashboard["views"][0]["sections"]
+        for card in section["cards"]
+        if card["type"] == "markdown"
+    ]
+    rendered = [Template(card["content"], hass).async_render(parse_result=False) for card in cards]
+    assert "11 825.00 EUR" in rendered[0]
+    assert "Air Liquide SA" in rendered[1]
+    print(*rendered, sep="\n-----\n")

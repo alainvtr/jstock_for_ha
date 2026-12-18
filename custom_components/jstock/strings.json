@@ -1,0 +1,107 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "JStock portfolio",
+        "description": "Folder where the JStock files (buyportfolio.csv, ...) are copied, e.g. /share/jstock.",
+        "data": {
+          "path": "Folder",
+          "quote_source": "Price source",
+          "scan_interval": "Update interval"
+        }
+      },
+      "portfolio": {
+        "title": "Choose portfolio",
+        "data": {
+          "portfolio": "Portfolio"
+        }
+      }
+    },
+    "error": {
+      "no_portfolio": "No buyportfolio.csv found in this folder."
+    },
+    "abort": {
+      "already_configured": "This portfolio is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options JStock",
+        "data": {
+          "quote_source": "Price source",
+          "scan_interval": "Update interval"
+        }
+      }
+    }
+  },
+  "selector": {
+    "quote_source": {
+      "options": {
+        "yahoo": "Yahoo Finance (live, JStock fallback)",
+        "jstock": "Last prices saved by JStock"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "value": {
+        "name": "Value"
+      },
+      "cost": {
+        "name": "Cost basis"
+      },
+      "unrealized_gain": {
+        "name": "Unrealized gain"
+      },
+      "unrealized_gain_percent": {
+        "name": "Unrealized gain percentage"
+      },
+      "day_change": {
+        "name": "Day change"
+      },
+      "day_change_percent": {
+        "name": "Day change percentage"
+      },
+      "realized_gain": {
+        "name": "Realized gain"
+      },
+      "dividends_total": {
+        "name": "Total dividends"
+      },
+      "dividends_year": {
+        "name": "Dividends this year"
+      },
+      "dividends_12_months": {
+        "name": "Dividends 12 months"
+      },
+      "total_return": {
+        "name": "Total return"
+      },
+      "cash": {
+        "name": "Cash"
+      },
+      "price": {
+        "name": "Price"
+      },
+      "position_value": {
+        "name": "Value"
+      },
+      "units": {
+        "name": "Units"
+      },
+      "pru": {
+        "name": "Average cost"
+      },
+      "gain": {
+        "name": "Gain"
+      },
+      "gain_percent": {
+        "name": "Gain percentage"
+      },
+      "position_dividends": {
+        "name": "Dividends"
+      }
+    }
+  }
+}
