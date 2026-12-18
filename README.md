@@ -23,7 +23,7 @@ et l'écrit en clair dans `%USERPROFILE%\.jstock\<version>\<pays>\portfolios\<no
 Téléphone (JStock) ──sauvegarde──▶ Google Drive (caché)
                                         │ au lancement
                                         ▼
-                                   JStock PC ──script──▶ HA : /share/jstock/<portefeuille>/
+                                   JStock PC ──FTP ou Samba──▶ HA : /share/jstock/<portefeuille>/
                                                               │
                                         cours Yahoo Finance ──▶ intégration « JStock »
 ```
@@ -32,26 +32,42 @@ Téléphone (JStock) ──sauvegarde──▶ Google Drive (caché)
 
 ### 1. Copier les fichiers vers Home Assistant (PC Windows)
 
-1. Dans Home Assistant, installez l'add-on **Samba share** (Paramètres >
-   Modules complémentaires), définissez un utilisateur et un mot de passe, démarrez-le.
-2. Sur le PC, ouvrez une fois `\\homeassistant.local\share` dans l'explorateur
-   et enregistrez les identifiants (case « Mémoriser »).
-3. Copiez le dossier `tools\windows` de ce dépôt sur le PC, ouvrez PowerShell
-   dedans et testez :
+Le script `tools\windows\sync_jstock.ps1` copie les fichiers vers le dossier
+`/share/jstock` de Home Assistant, au choix par **FTP** ou par **partage Windows (Samba)**.
+Copiez le dossier `tools\windows` sur le PC et ouvrez PowerShell dedans.
+
+**Option A, add-on FTP** (si vous l'utilisez déjà)
+
+1. Dans la configuration de l'add-on FTP, vérifiez que votre utilisateur a
+   accès au dossier `share` (option `share: true`).
+2. Enregistrez le compte FTP une fois (il est chiffré pour votre session Windows) et testez :
+   ```powershell
+   .\sync_jstock.ps1 -FtpHost 192.168.1.20 -SaveFtpCredential
+   ```
+   Le script envoie les fichiers dans `share/jstock/<portefeuille>/`
+   (`-FtpPath` pour changer, `-FtpPort` si le port n'est pas 21, `-FtpSsl` si
+   l'add-on impose le FTPS).
+3. Automatisez avec une tâche planifiée (chaque jour à 19 h et à l'ouverture de session) :
+   ```powershell
+   .\install_task.ps1 -At "19:00" -FtpHost 192.168.1.20
+   ```
+
+**Option B, add-on Samba share**
+
+1. Installez et démarrez l'add-on **Samba share**, ouvrez une fois
+   `\\homeassistant.local\share` dans l'explorateur et mémorisez les identifiants.
+2. Testez puis automatisez :
    ```powershell
    .\sync_jstock.ps1
-   ```
-   Le fichier `%LOCALAPPDATA%\jstock_sync.log` garde la trace de chaque copie.
-4. Automatisez avec une tâche planifiée (chaque jour à 19 h et à l'ouverture de session) :
-   ```powershell
    .\install_task.ps1 -At "19:00"
    ```
-   Ajoutez `-LaunchJStock` pour que la tâche ouvre JStock, le laisse recharger
-   la sauvegarde Drive (90 s par défaut, `-WaitSeconds`), le ferme puis copie.
-   Indiquez `-JStockExe` si JStock n'est pas dans `C:\Program Files\JStock\jstock.exe`.
+   Si `homeassistant.local` ne répond pas : `-Destination "\\192.168.1.20\share\jstock"`.
 
-Si `homeassistant.local` ne répond pas, utilisez l'adresse IP :
-`-Destination "\\192.168.1.20\share\jstock"`.
+**Dans les deux cas**, ajoutez `-LaunchJStock` à `install_task.ps1` pour que la
+tâche ouvre JStock, le laisse recharger la sauvegarde Drive (90 s par défaut,
+`-WaitSeconds`), le ferme puis copie. Indiquez `-JStockExe` si JStock n'est pas
+dans `C:\Program Files\JStock\jstock.exe`. Le fichier
+`%LOCALAPPDATA%\jstock_sync.log` garde la trace de chaque copie.
 
 ### 2. Installer l'intégration
 

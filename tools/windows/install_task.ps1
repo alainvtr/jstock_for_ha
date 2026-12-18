@@ -9,6 +9,7 @@
 .EXAMPLE
     .\install_task.ps1 -At "19:00" -LaunchJStock
     .\install_task.ps1 -At "08:30" -Destination "\\192.168.1.20\share\jstock"
+    .\install_task.ps1 -At "19:00" -FtpHost 192.168.1.20
 #>
 param(
     [string]$At = "19:00",
@@ -16,7 +17,11 @@ param(
     [string]$Destination,
     [switch]$LaunchJStock,
     [string]$JStockExe,
-    [int]$WaitSeconds
+    [int]$WaitSeconds,
+    [string]$FtpHost,
+    [int]$FtpPort,
+    [string]$FtpPath,
+    [switch]$FtpSsl
 )
 
 $script = Join-Path $PSScriptRoot "sync_jstock.ps1"
@@ -25,6 +30,10 @@ if ($Destination) { $arguments += " -Destination `"$Destination`"" }
 if ($LaunchJStock) { $arguments += " -LaunchJStock" }
 if ($JStockExe) { $arguments += " -JStockExe `"$JStockExe`"" }
 if ($WaitSeconds) { $arguments += " -WaitSeconds $WaitSeconds" }
+if ($FtpHost) { $arguments += " -FtpHost `"$FtpHost`"" }
+if ($FtpPort) { $arguments += " -FtpPort $FtpPort" }
+if ($FtpPath) { $arguments += " -FtpPath `"$FtpPath`"" }
+if ($FtpSsl) { $arguments += " -FtpSsl" }
 
 $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arguments
 $triggers = @(

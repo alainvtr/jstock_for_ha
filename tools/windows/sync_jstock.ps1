@@ -9,6 +9,11 @@
     dossier partagé de Home Assistant (par défaut le partage "share" de
     l'add-on Samba), en gardant l'arborescence portfolios\<nom>\.
 
+    Avec -FtpHost, les fichiers sont envoyés par FTP (add-on FTP de Home
+    Assistant) au lieu d'un partage Windows. Enregistrez d'abord le compte
+    FTP une fois avec -SaveFtpCredential : il est chiffré pour votre session
+    Windows dans %LOCALAPPDATA%\jstock_ftp.xml.
+
     Avec -LaunchJStock, il lance d'abord JStock, lui laisse le temps de
     recharger la sauvegarde depuis Google Drive, puis le ferme proprement.
 
@@ -16,6 +21,8 @@
     .\sync_jstock.ps1
     .\sync_jstock.ps1 -LaunchJStock -JStockExe "C:\Program Files\JStock\jstock.exe"
     .\sync_jstock.ps1 -Destination "\\192.168.1.20\share\jstock"
+    .\sync_jstock.ps1 -FtpHost 192.168.1.20 -SaveFtpCredential
+    .\sync_jstock.ps1 -FtpHost 192.168.1.20
 #>
 param(
     [string]$Destination = "\\homeassistant.local\share\jstock",
@@ -23,7 +30,13 @@ param(
     [switch]$LaunchJStock,
     [string]$JStockExe = "C:\Program Files\JStock\jstock.exe",
     [int]$WaitSeconds = 90,
-    [string]$LogFile = (Join-Path $env:LOCALAPPDATA "jstock_sync.log")
+    [string]$LogFile = (Join-Path $env:LOCALAPPDATA "jstock_sync.log"),
+    [string]$FtpHost,
+    [int]$FtpPort = 21,
+    [string]$FtpPath = "share/jstock",
+    [switch]$FtpSsl,
+    [string]$FtpCredentialFile = (Join-Path $env:LOCALAPPDATA "jstock_ftp.xml"),
+    [switch]$SaveFtpCredential
 )
 
 $ErrorActionPreference = "Stop"
@@ -41,7 +54,31 @@ function Write-Log([string]$Message) {
     Add-Content -Path $LogFile -Value $line -Encoding UTF8
 }
 
+function Send-Ftp([string]$Source, [string]$RemoteDir, [string]$Name) {
+    # curl.exe est fourni avec Windows 10 et 11.
+    $cred = Import-Clixml -Path $FtpCredentialFile
+    $user = "{0}:{1}" -f $cred.UserName, $cred.GetNetworkCredential().Password
+    $dir = ($FtpPath.Trim('/') + "/" + $RemoteDir).Trim('/')
+    $url = "ftp://{0}:{1}/{2}/{3}.tmp" -f $FtpHost, $FtpPort, ([uri]::EscapeUriString($dir)), $Name
+    $curlArgs = @("--silent", "--show-error", "--ftp-create-dirs", "--user", $user,
+        "-T", $Source, $url,
+        # Envoi sous un nom temporaire puis renommage : HA ne lit jamais un fichier à moitié reçu.
+        "-Q", "-RNFR $Name.tmp", "-Q", "-RNTO $Name")
+    if ($FtpSsl) { $curlArgs = @("--ssl-reqd", "--insecure") + $curlArgs }
+    & curl.exe @curlArgs
+    if ($LASTEXITCODE -ne 0) { throw "Envoi FTP de $Name échoué (code curl $LASTEXITCODE)" }
+}
+
 try {
+    if ($SaveFtpCredential) {
+        $cred = Get-Credential -Message "Compte de l'add-on FTP de Home Assistant"
+        $cred | Export-Clixml -Path $FtpCredentialFile
+        Write-Log "Compte FTP enregistré dans $FtpCredentialFile"
+    }
+    if ($FtpHost -and -not (Test-Path $FtpCredentialFile)) {
+        throw "Compte FTP non enregistré : lancez une fois le script avec -SaveFtpCredential"
+    }
+
     if ($LaunchJStock) {
         if (-not (Test-Path $JStockExe)) { throw "JStock introuvable : $JStockExe" }
         Write-Log "Lancement de JStock, attente de $WaitSeconds s pour la synchronisation Drive"
@@ -68,12 +105,20 @@ try {
     if (-not $portfolios) { throw "Aucun portefeuille trouvé sous $($versionDir.FullName)" }
 
     foreach ($folder in $portfolios) {
-        $target = Join-Path $Destination $folder.Name
-        New-Item -ItemType Directory -Force -Path $target | Out-Null
+        if ($FtpHost) {
+            $target = "ftp://$FtpHost/$($FtpPath.Trim('/'))/$($folder.Name)"
+        } else {
+            $target = Join-Path $Destination $folder.Name
+            New-Item -ItemType Directory -Force -Path $target | Out-Null
+        }
         $copied = 0
         foreach ($name in $Files) {
             $src = Join-Path $folder.FullName $name
-            if (Test-Path $src) {
+            if ((Test-Path $src) -and $FtpHost) {
+                Send-Ftp -Source $src -RemoteDir $folder.Name -Name $name
+                $copied++
+            }
+            elseif (Test-Path $src) {
                 # Copie vers un fichier temporaire puis renommage : HA ne lit jamais un fichier à moitié copié.
                 $tmp = Join-Path $target ($name + ".tmp")
                 Copy-Item -Path $src -Destination $tmp -Force
