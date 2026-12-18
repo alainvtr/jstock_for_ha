@@ -131,3 +131,14 @@ async def test_old_devices_removed(hass, fixture_dir):
     await hass.async_block_till_done()
     assert registry.async_get(old.id) is None
     assert len(dr.async_entries_for_config_entry(registry, entry.entry_id)) == 1
+
+
+async def test_statistics_only_where_useful(hass, fixture_dir):
+    await _setup(hass, fixture_dir.parent)
+    await hass.async_block_till_done()
+    with_stats = [s.entity_id for s in hass.states.async_all("sensor") if "state_class" in s.attributes]
+    # 11 capteurs de synthèse actifs (espèces désactivé) + cours et valeur des 3 lignes
+    assert len(with_stats) == 11 + 3 * 2, with_stats
+    assert "state_class" not in hass.states.get(
+        "sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost"
+    ).attributes

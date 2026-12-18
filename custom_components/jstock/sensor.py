@@ -37,6 +37,9 @@ class SummaryDescription(SensorEntityDescription):
 class PositionDescription(SensorEntityDescription):
     value_fn: Callable[[Position], float | None]
     kind: str = MONEY
+    # Statistiques long terme (une ligne par heure, jamais purgée) :
+    # seulement pour le cours et la valeur, pour limiter la taille de la base.
+    statistics: bool = False
 
 
 SUMMARY_SENSORS: tuple[SummaryDescription, ...] = (
@@ -55,8 +58,8 @@ SUMMARY_SENSORS: tuple[SummaryDescription, ...] = (
 )
 
 POSITION_SENSORS: tuple[PositionDescription, ...] = (
-    PositionDescription(key="price", translation_key="position_price", value_fn=lambda p: p.price),
-    PositionDescription(key="value", translation_key="position_value", value_fn=lambda p: p.value),
+    PositionDescription(key="price", translation_key="position_price", statistics=True, value_fn=lambda p: p.price),
+    PositionDescription(key="value", translation_key="position_value", statistics=True, value_fn=lambda p: p.value),
     PositionDescription(key="units", translation_key="position_units", kind="units", value_fn=lambda p: p.units),
     PositionDescription(key="pru", translation_key="position_pru", value_fn=lambda p: p.pru),
     PositionDescription(key="gain", translation_key="position_gain", value_fn=lambda p: p.gain),
@@ -104,19 +107,20 @@ async def async_setup_entry(
 class _Base(CoordinatorEntity[JStockCoordinator], SensorEntity):
     _attr_has_entity_name = True
 
-    def _apply_kind(self, kind: str, currency: str) -> None:
+    def _apply_kind(self, kind: str, currency: str, statistics: bool = True) -> None:
         if kind == MONEY:
             self._attr_device_class = SensorDeviceClass.MONETARY
             self._attr_native_unit_of_measurement = currency
-            self._attr_state_class = SensorStateClass.TOTAL
+            state_class = SensorStateClass.TOTAL
             self._attr_suggested_display_precision = 2
         elif kind == PERCENT:
             self._attr_native_unit_of_measurement = PERCENTAGE
-            self._attr_state_class = SensorStateClass.MEASUREMENT
+            state_class = SensorStateClass.MEASUREMENT
             self._attr_suggested_display_precision = 2
         else:
-            self._attr_state_class = SensorStateClass.MEASUREMENT
+            state_class = SensorStateClass.MEASUREMENT
             self._attr_suggested_display_precision = 0
+        self._attr_state_class = state_class if statistics else None
 
     @property
     def portfolio_device(self) -> tuple[str, str]:
@@ -201,7 +205,11 @@ class JStockPositionSensor(_Base):
         # Toutes les lignes sont rattachées à l'appareil du portefeuille.
         self._attr_device_info = DeviceInfo(identifiers={self.portfolio_device})
         self._attr_translation_placeholders = {"stock": position.name}
-        self._apply_kind(description.kind, position.currency or portfolio_currency(coordinator.data))
+        self._apply_kind(
+            description.kind,
+            position.currency or portfolio_currency(coordinator.data),
+            description.statistics,
+        )
 
     @property
     def _position(self) -> Position | None:
