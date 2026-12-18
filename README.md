@@ -47,9 +47,10 @@ l'adresse que vous tapez dans le navigateur pour ouvrir HA).
 
 1. Ouvrez l'add-on FTP, onglet **Configuration**. Le compte à utiliser est un
    des utilisateurs de la liste `users` : son `username` et son `password`.
-   Vérifiez que cet utilisateur a `share: true` (accès au dossier `share`).
-   Vous pouvez aussi créer un utilisateur dédié, par exemple `jstock`, avec
-   seulement `share: true`.
+   Cet utilisateur doit avoir `share: true` (accès au dossier `share`) et
+   `allow_upload: true` (envoi, création de dossier et renommage des fichiers).
+   `allow_dirlist` et `allow_download` ne sont pas nécessaires. Vous pouvez
+   créer un utilisateur dédié, par exemple `jstock`, avec seulement ces deux droits.
 2. Enregistrez ce compte une fois et testez la copie :
    ```powershell
    .\sync_jstock.ps1 -FtpHost 192.168.1.20 -SaveFtpCredential
