@@ -145,6 +145,8 @@ Puis Paramètres > Appareils et services > Ajouter une intégration > **JStock f
 
 ### 3. Tableau de bord
 
+![Exemple de tableau de bord](docs/tableau_de_bord.jpg)
+
 Deux fichiers au même contenu, au choix :
 
 * [`dashboards/jstock.yaml`](dashboards/jstock.yaml) : un **tableau de bord
