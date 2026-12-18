@@ -52,6 +52,12 @@ Dans la suite, `.\sync_jstock.ps1 …` et `.\install_task.ps1 …` sont à lire
 de cette façon. La tâche planifiée créée par `install_task.ps1` le fait déjà
 d'elle-même.
 
+**Le pays.** JStock range les portefeuilles par pays (`France`, `Malaysia`…)
+et crée un « My Portfolio » vide dans chaque pays que vous avez ouvert une fois.
+Indiquez `-Country France` (le nom du dossier sous `.jstock\1.0.7\`) pour ne copier
+que vos portefeuilles français. Sans cette option, tous les pays sont copiés, et un
+nom présent dans plusieurs pays devient `My Portfolio (France)`, `My Portfolio (Malaysia)`…
+
 **Option A, add-on FTP**
 
 Dans les commandes ci-dessous, `192.168.1.20` est un **exemple** : mettez

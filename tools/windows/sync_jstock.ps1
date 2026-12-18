@@ -14,6 +14,11 @@
     FTP une fois avec -SaveFtpCredential : il est chiffré pour votre session
     Windows dans %LOCALAPPDATA%\jstock_ftp.xml.
 
+    JStock crée un dossier par pays (France, Malaysia...), chacun avec ses
+    propres portefeuilles. -Country limite la copie à un pays. Sans -Country,
+    tous les pays sont copiés ; si un même nom de portefeuille existe dans
+    plusieurs pays, le dossier de destination devient "<nom> (<pays>)".
+
     Avec -LaunchJStock, il lance d'abord JStock, lui laisse le temps de
     recharger la sauvegarde depuis Google Drive, puis le ferme proprement.
 
@@ -22,7 +27,7 @@
     .\sync_jstock.ps1 -LaunchJStock -JStockExe "C:\Program Files\JStock\jstock.exe"
     .\sync_jstock.ps1 -Destination "\\192.168.1.20\share\jstock"
     .\sync_jstock.ps1 -FtpHost 192.168.1.20 -SaveFtpCredential
-    .\sync_jstock.ps1 -FtpHost 192.168.1.20
+    .\sync_jstock.ps1 -FtpHost 192.168.1.20 -Country France
 #>
 param(
     [string]$Destination = "\\homeassistant.local\share\jstock",
@@ -36,7 +41,8 @@ param(
     [string]$FtpPath = "share/jstock",
     [switch]$FtpSsl,
     [string]$FtpCredentialFile = (Join-Path $env:LOCALAPPDATA "jstock_ftp.xml"),
-    [switch]$SaveFtpCredential
+    [switch]$SaveFtpCredential,
+    [string]$Country
 )
 
 $ErrorActionPreference = "Stop"
@@ -100,22 +106,35 @@ try {
         Select-Object -First 1
     if (-not $versionDir) { throw "Aucun dossier de version dans $JStockDataDir" }
 
-    $portfolios = Get-ChildItem -Path $versionDir.FullName -Recurse -Filter "buyportfolio.csv" |
-        ForEach-Object { $_.Directory }
-    if (-not $portfolios) { throw "Aucun portefeuille trouvé sous $($versionDir.FullName)" }
+    # Structure JStock : <version>\<pays>\portfolios\<nom>\buyportfolio.csv
+    $portfolios = @(Get-ChildItem -Path $versionDir.FullName -Recurse -Filter "buyportfolio.csv" |
+        ForEach-Object {
+            $folder = $_.Directory
+            $countryName = if ($folder.Parent.Name -eq "portfolios") { $folder.Parent.Parent.Name } else { $folder.Parent.Name }
+            [pscustomobject]@{ Folder = $folder; Name = $folder.Name; Country = $countryName }
+        } |
+        Where-Object { -not $Country -or $_.Country -eq $Country })
+    if (-not $portfolios) {
+        $where = if ($Country) { "pour le pays '$Country' " } else { "" }
+        throw "Aucun portefeuille trouvé $($where)sous $($versionDir.FullName)"
+    }
+    # Même nom de portefeuille dans plusieurs pays : on suffixe par le pays.
+    $duplicates = $portfolios | Group-Object Name | Where-Object Count -gt 1 | ForEach-Object Name
 
-    foreach ($folder in $portfolios) {
+    foreach ($item in $portfolios) {
+        $folder = $item.Folder
+        $targetName = if ($duplicates -contains $item.Name) { "$($item.Name) ($($item.Country))" } else { $item.Name }
         if ($FtpHost) {
-            $target = "ftp://$FtpHost/$($FtpPath.Trim('/'))/$($folder.Name)"
+            $target = "ftp://$FtpHost/$($FtpPath.Trim('/'))/$targetName"
         } else {
-            $target = Join-Path $Destination $folder.Name
+            $target = Join-Path $Destination $targetName
             New-Item -ItemType Directory -Force -Path $target | Out-Null
         }
         $copied = 0
         foreach ($name in $Files) {
             $src = Join-Path $folder.FullName $name
             if ((Test-Path $src) -and $FtpHost) {
-                Send-Ftp -Source $src -RemoteDir $folder.Name -Name $name
+                Send-Ftp -Source $src -RemoteDir $targetName -Name $name
                 $copied++
             }
             elseif (Test-Path $src) {
@@ -126,7 +145,7 @@ try {
                 $copied++
             }
         }
-        Write-Log "Portefeuille '$($folder.Name)' : $copied fichier(s) copié(s) vers $target"
+        Write-Log "Portefeuille '$($item.Name)' ($($item.Country)) : $copied fichier(s) copié(s) vers $target"
     }
     exit 0
 }
