@@ -82,3 +82,13 @@ def test_find_portfolio_folders(fixture_dir, tmp_path):
     found = parser.find_portfolio_folders(fixture_dir.parent)
     assert list(found) == ["portefeuille_exemple"]
     assert parser.find_portfolio_folders(tmp_path) == {}
+
+
+def test_sales(fixture_dir):
+    data = portfolio.build_portfolio(parser.read_portfolio(fixture_dir), today=TODAY)
+    assert list(data.sales) == ["SOP.PA", "ASIT.BR"]  # plus récente d'abord
+    sop = data.sales["SOP.PA"]
+    assert sop.purchase_value == 660 and sop.selling_value == 1340 and sop.gain == 680
+    assert sop.gain_percent == pytest.approx(103.03, abs=0.01)
+    assert sop.dividends_total == 25
+    assert sop.still_held is False

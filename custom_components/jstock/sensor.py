@@ -187,6 +187,24 @@ class JStockSummarySensor(_Base):
                 "dossier": self.coordinator.folder,
                 "source_cours": self.coordinator.quote_source,
             }
+        if key == "realized_gain":
+            return {
+                "ventes": [
+                    {
+                        "code": t.code,
+                        "nom": t.name,
+                        "quantite": t.units,
+                        "prix_de_revient": _r(t.purchase_value),
+                        "montant_vente": _r(t.selling_value),
+                        "plus_value": _r(t.gain),
+                        "plus_value_pct": _r(t.gain_percent),
+                        "derniere_vente": t.last_sale.isoformat() if t.last_sale else None,
+                        "dividendes": _r(t.dividends_total),
+                        "encore_detenue": t.still_held,
+                    }
+                    for t in data.sales.values()
+                ]
+            }
         if key.startswith("dividends"):
             return {"par_annee": {str(y): _r(v) for y, v in data.dividends_by_year.items()}}
         return None

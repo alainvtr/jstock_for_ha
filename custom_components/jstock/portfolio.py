@@ -61,6 +61,25 @@ class Position:
 
 
 @dataclass
+class ClosedTrade:
+    """Ventes cumulées d'une valeur (encore détenue ou non)."""
+
+    code: str
+    name: str
+    units: float
+    purchase_value: float
+    selling_value: float
+    gain: float
+    last_sale: date | None
+    dividends_total: float
+    still_held: bool
+
+    @property
+    def gain_percent(self) -> float | None:
+        return self.gain / self.purchase_value * 100 if self.purchase_value else None
+
+
+@dataclass
 class Summary:
     value: float
     cost: float
@@ -83,6 +102,7 @@ class PortfolioData:
     positions: dict[str, Position]
     summary: Summary
     dividends_by_year: dict[int, float]
+    sales: dict[str, ClosedTrade] = field(default_factory=dict)
 
 
 def _jstock_quotes(raw: RawPortfolio) -> dict[str, Quote]:
@@ -181,7 +201,26 @@ def build_portfolio(
         positions_count=len(positions),
         missing_prices=sorted(code for code, p in positions.items() if p.price is None),
     )
+    sales_by_code: dict[str, list] = defaultdict(list)
+    for sale in raw.sales:
+        sales_by_code[sale.code].append(sale)
+    sales = {}
+    for code, items in sales_by_code.items():
+        dates = [x.date for x in items if x.date]
+        sales[code] = ClosedTrade(
+            code=code,
+            name=items[0].symbol or code,
+            units=sum(x.units for x in items),
+            purchase_value=sum(x.purchase_value for x in items),
+            selling_value=sum(x.net_selling_value for x in items),
+            gain=sum(x.net_gain for x in items),
+            last_sale=max(dates) if dates else None,
+            dividends_total=dividends_by_code.get(code, 0.0),
+            still_held=code in positions,
+        )
+
     return PortfolioData(
+        sales=dict(sorted(sales.items(), key=lambda kv: kv[1].last_sale or date.min, reverse=True)),
         positions=positions,
         summary=summary,
         dividends_by_year=dict(sorted(dividends_by_year.items())),

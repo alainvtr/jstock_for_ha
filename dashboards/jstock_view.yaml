@@ -62,6 +62,25 @@ sections:
           {% endif %}
 
   - type: grid
+    column_span: 2
+    cards:
+      - type: markdown
+        grid_options:
+          columns: full
+        content: |
+          {% set ns = namespace(e=none) %}
+          {% for e in integration_entities('jstock') if state_attr(e, 'ventes') is not none %}{% set ns.e = e %}{% endfor %}
+          {% if ns.e is not none and state_attr(ns.e, 'ventes') %}
+          ### Ventes réalisées
+          | Valeur | Qté | Revient | Vente | +/- value | Div. | Dernière vente |
+          |:---|---:|---:|---:|---:|---:|---:|
+          {% for v in state_attr(ns.e, 'ventes') -%}
+          | {{ v.nom }}{{ ' *' if v.encore_detenue }} | {{ v.quantite | int }} | {{ '%.0f' | format(v.prix_de_revient | float(0)) }} | {{ '%.0f' | format(v.montant_vente | float(0)) }} | {{ '🟢' if v.plus_value | float(0) >= 0 else '🔴' }} {{ '%+.0f' | format(v.plus_value | float(0)) }}{% if v.plus_value_pct is not none %} ({{ '%+.1f' | format(v.plus_value_pct | float(0)) }} %){% endif %} | {{ '%.0f' | format(v.dividendes | float(0)) }} | {{ as_datetime(v.derniere_vente).strftime('%d/%m/%Y') if v.derniere_vente else '' }} |
+          {% endfor %}
+          {% if state_attr(ns.e, 'ventes') | selectattr('encore_detenue') | list %}<sub>* valeur encore partiellement détenue</sub>{% endif %}
+          {% endif %}
+
+  - type: grid
     column_span: 3
     cards:
       # Au-delà de la durée du recorder, ce graphique utilise tout seul

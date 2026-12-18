@@ -89,6 +89,8 @@ class Sale:
     date: date | None
     units: float
     net_gain: float
+    purchase_value: float = 0.0
+    net_selling_value: float = 0.0
 
 
 @dataclass
@@ -181,6 +183,8 @@ def read_portfolio(folder: str | Path) -> RawPortfolio:
             date=parse_date(row.get("Date", "")),
             units=_num(row.get("Units")),
             net_gain=_num(row.get("Net Gain/Loss Value") or row.get("Gain/Loss Value")),
+            purchase_value=_num(row.get("Purchase Value")),
+            net_selling_value=_num(row.get("Net Selling Value") or row.get("Selling Value")),
         )
         for row in _read_csv(folder / SELL_FILE)
         if row.get("Code", "").strip()

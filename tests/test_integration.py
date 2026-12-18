@@ -108,6 +108,8 @@ async def test_dashboard_templates_render(hass, fixture_dir):
     rendered = [Template(card["content"], hass).async_render(parse_result=False) for card in cards]
     assert "11 825.00 EUR" in rendered[0]
     assert "Air Liquide SA" in rendered[1]
+    assert "Ventes réalisées" in rendered[2]
+    assert "Sopra Group" in rendered[2] and "+680 (+103.0 %)" in rendered[2]
     print(*rendered, sep="\n-----\n")
 
 

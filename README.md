@@ -169,6 +169,9 @@ latente (€ et %), variation du jour (€ et %), plus-values réalisées,
 dividendes cumulés / de l'année / sur 12 mois, performance totale
 (latente + réalisée + dividendes), espèces (désactivé par défaut).
 Le capteur « Valeur » porte aussi en attributs la liste des lignes et la synthèse.
+Le capteur « Plus-values réalisées » porte en attribut l'historique des ventes par
+valeur (quantité, prix de revient, montant de vente, plus-value, dividendes perçus),
+y compris les actions entièrement vendues.
 
 **Pour chaque valeur détenue**, sur ce même appareil : cours, valeur,
 quantité, PRU, plus-value (€ et %), variation du jour %, dividendes cumulés
