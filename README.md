@@ -37,7 +37,20 @@ Téléphone (JStock) ──sauvegarde──▶ Google Drive (caché)
 
 Le script `tools\windows\sync_jstock.ps1` copie les fichiers vers le dossier
 `/share/jstock` de Home Assistant, au choix par **FTP** ou par **partage Windows (Samba)**.
-Copiez le dossier `tools\windows` sur le PC et ouvrez PowerShell dedans.
+Copiez le dossier `tools\windows` sur le PC et ouvrez une invite de commandes
+(ou PowerShell) dedans.
+
+Windows bloque par défaut les scripts PowerShell téléchargés. Lancez-les donc
+toujours sous cette forme, qui marche aussi bien depuis l'invite de commandes
+que depuis PowerShell :
+
+```
+powershell -ExecutionPolicy Bypass -File .\sync_jstock.ps1 <options>
+```
+
+Dans la suite, `.\sync_jstock.ps1 …` et `.\install_task.ps1 …` sont à lire
+de cette façon. La tâche planifiée créée par `install_task.ps1` le fait déjà
+d'elle-même.
 
 **Option A, add-on FTP**
 
