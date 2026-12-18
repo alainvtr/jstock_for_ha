@@ -5,7 +5,8 @@
 # > menu ⋮ > Éditeur de configuration brute, puis collez ce fichier.
 #
 # Les deux cartes Markdown trouvent toutes seules le capteur du portefeuille :
-# rien à modifier. Seul le graphique du bas nomme un capteur : remplacez
+# rien à modifier. Seul le graphique du bas nomme un capteur (statistiques long terme, conservées
+# quelle que soit la durée du recorder) : remplacez
 # sensor.portefeuille_my_portfolio_valeur par le vôtre (Paramètres > Appareils
 # et services > JStock > Portefeuille ... > capteur « Valeur »).
 
@@ -67,8 +68,14 @@ views:
       - type: grid
         column_span: 3
         cards:
-          - type: history-graph
+          # Statistiques long terme : conservées sans limite, même si le
+          # recorder ne garde l'historique détaillé que quelques jours.
+          - type: statistics-graph
             title: Valeur du portefeuille
-            hours_to_show: 720
+            chart_type: line
+            period: day
+            days_to_show: 365
+            stat_types:
+              - mean
             entities:
               - entity: sensor.portefeuille_my_portfolio_valeur
