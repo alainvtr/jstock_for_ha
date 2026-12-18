@@ -5,7 +5,7 @@
 # > menu ⋮ > Éditeur de configuration brute, puis collez ce fichier.
 #
 # Les deux cartes Markdown trouvent toutes seules le capteur du portefeuille :
-# rien à modifier. Seul le graphique du bas nomme un capteur  : remplacez
+# rien à modifier. Seul le graphique du bas nomme un capteur : remplacez
 # sensor.portefeuille_my_portfolio_valeur par le vôtre (Paramètres > Appareils
 # et services > JStock > Portefeuille ... > capteur « Valeur »).
 
