@@ -39,7 +39,7 @@ Le script `tools\windows\sync_jstock.ps1` copie les fichiers vers le dossier
 `/share/jstock` de Home Assistant, au choix par **FTP** ou par **partage Windows (Samba)**.
 Copiez le dossier `tools\windows` sur le PC et ouvrez PowerShell dedans.
 
-**Option A, add-on FTP** (si vous l'utilisez déjà)
+**Option A, add-on FTP**
 
 1. Dans la configuration de l'add-on FTP, vérifiez que votre utilisateur a
    accès au dossier `share` (option `share: true`).
