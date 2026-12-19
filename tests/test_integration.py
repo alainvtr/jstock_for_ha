@@ -107,8 +107,10 @@ async def test_dashboard_templates_render(hass, fixture_dir):
     ]
     rendered = [Template(card["content"], hass).async_render(parse_result=False) for card in cards]
     assert "Synthèse" in rendered[0]
-    assert "**Encours total** | | | | **+0.08 %** | **11825** | **🟢 +425 (+3.7 %)** | **210** |" in rendered[1]
-    assert "| **Total** | | **810** | **1390** | **🟢 +580 (+71.6 %)** | **25** | |" in rendered[2]
+    assert 'title="Encours total : 11 825 €"' in rendered[1]
+    assert "\n\n<ha-alert" in rendered[1]  # ligne vide : l'alerte ne colle pas au tableau
+    assert 'title="Total des ventes : +580 € (+71.6 %)"' in rendered[2]
+    assert "\n\n<ha-alert" in rendered[2]
     assert "Air Liquide SA" in rendered[1]
     assert "Ventes réalisées" in rendered[2]
     assert "Sopra Group" in rendered[2] and "+680 (+103.0 %)" in rendered[2]
