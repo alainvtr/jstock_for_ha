@@ -29,7 +29,7 @@ sections:
           {% set c = state_attr(ns.e, 'unit_of_measurement') %}
           {% macro eur(v) %}{{ '{:,.2f}'.format(v | float(0)).replace(',', ' ') }} {{ c }}{% endmacro %}
           {% macro sign(v) %}{{ '🟢 +' if v | float(0) >= 0 else '🔴 ' }}{% endmacro %}
-          ## {{ eur(s.valeur) }}
+          ### Synthèse
 
           | | |
           |---|---:|
@@ -58,7 +58,9 @@ sections:
           |:---|---:|---:|---:|---:|---:|---:|---:|
           {% for p in state_attr(ns.e, 'positions') -%}
           | **{{ p.nom }}** | {{ p.quantite | int }} | {{ '%.2f' | format(p.pru | float(0)) }} | {{ p.cours }} | {{ '%+.2f' | format(p.variation_jour_pct | float(0)) }} % | {{ '%.0f' | format(p.valeur | float(0)) }} | {{ '🟢' if p.plus_value | float(0) >= 0 else '🔴' }} {{ '%+.0f' | format(p.plus_value | float(0)) }} ({{ '%+.1f' | format(p.plus_value_pct | float(0)) }} %) | {{ '%.0f' | format(p.dividendes | float(0)) }} |
-          {% endfor %}
+          {% endfor -%}
+          {% set s = state_attr(ns.e, 'synthese') %}{% set divs = state_attr(ns.e, 'positions') | map(attribute='dividendes') | map('float', 0) | sum -%}
+          | **Encours total** | | | | **{{ '%+.2f' | format(s.variation_jour_pct | float(0)) }} %** | **{{ '%.0f' | format(s.valeur | float(0)) }}** | **{{ '🟢' if s.plus_value_latente | float(0) >= 0 else '🔴' }} {{ '%+.0f' | format(s.plus_value_latente | float(0)) }} ({{ '%+.1f' | format(s.plus_value_latente_pct | float(0)) }} %)** | **{{ '%.0f' | format(divs) }}** |
           {% endif %}
 
   - type: grid
@@ -76,7 +78,9 @@ sections:
           |:---|---:|---:|---:|---:|---:|---:|
           {% for v in state_attr(ns.e, 'ventes') -%}
           | {{ v.nom }}{{ ' *' if v.encore_detenue }} | {{ v.quantite | int }} | {{ '%.0f' | format(v.prix_de_revient | float(0)) }} | {{ '%.0f' | format(v.montant_vente | float(0)) }} | {{ '🟢' if v.plus_value | float(0) >= 0 else '🔴' }} {{ '%+.0f' | format(v.plus_value | float(0)) }}{% if v.plus_value_pct is not none %} ({{ '%+.1f' | format(v.plus_value_pct | float(0)) }} %){% endif %} | {{ '%.0f' | format(v.dividendes | float(0)) }} | {{ as_datetime(v.derniere_vente).strftime('%d/%m/%Y') if v.derniere_vente else '' }} |
-          {% endfor %}
+          {% endfor -%}
+          {% set vs = state_attr(ns.e, 'ventes') %}{% set rev = vs | map(attribute='prix_de_revient') | map('float', 0) | sum %}{% set pv = vs | map(attribute='plus_value') | map('float', 0) | sum -%}
+          | **Total** | | **{{ '%.0f' | format(rev) }}** | **{{ '%.0f' | format(vs | map(attribute='montant_vente') | map('float', 0) | sum) }}** | **{{ '🟢' if pv >= 0 else '🔴' }} {{ '%+.0f' | format(pv) }}{% if rev %} ({{ '%+.1f' | format(pv / rev * 100) }} %){% endif %}** | **{{ '%.0f' | format(vs | map(attribute='dividendes') | map('float', 0) | sum) }}** | |
           {% if state_attr(ns.e, 'ventes') | selectattr('encore_detenue') | list %}<sub>* valeur encore partiellement détenue</sub>{% endif %}
           {% endif %}
 
