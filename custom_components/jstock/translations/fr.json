@@ -108,6 +108,9 @@
       },
       "position_day_change_percent": {
         "name": "{stock} – variation du jour en pourcentage"
+      },
+      "files_updated": {
+        "name": "Fichiers JStock mis à jour"
       }
     }
   }

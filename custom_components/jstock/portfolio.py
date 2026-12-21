@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from .jstock_parser import RawPortfolio
 
@@ -103,6 +103,7 @@ class PortfolioData:
     summary: Summary
     dividends_by_year: dict[int, float]
     sales: dict[str, ClosedTrade] = field(default_factory=dict)
+    files_updated: datetime | None = None
 
 
 def _jstock_quotes(raw: RawPortfolio) -> dict[str, Quote]:
@@ -220,6 +221,7 @@ def build_portfolio(
         )
 
     return PortfolioData(
+        files_updated=raw.files_updated,
         sales=dict(sorted(sales.items(), key=lambda kv: kv[1].last_sale or date.min, reverse=True)),
         positions=positions,
         summary=summary,

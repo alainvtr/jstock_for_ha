@@ -169,6 +169,10 @@ latente (€ et %), variation du jour (€ et %), plus-values réalisées,
 dividendes cumulés / de l'année / sur 12 mois, performance totale
 (latente + réalisée + dividendes), espèces (désactivé par défaut).
 Le capteur « Valeur » porte aussi en attributs la liste des lignes et la synthèse.
+Un capteur de diagnostic « Fichiers JStock mis à jour » donne l'heure de la
+dernière copie reçue : pratique pour une automatisation qui vous prévient si
+la copie depuis le PC s'arrête. Le tableau de bord affiche aussi un
+avertissement au-delà de 2 jours sans nouvelle copie.
 Le capteur « Plus-values réalisées » porte en attribut l'historique des ventes par
 valeur (quantité, prix de revient, montant de vente, plus-value, dividendes perçus),
 y compris les actions entièrement vendues.

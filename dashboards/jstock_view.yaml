@@ -42,7 +42,6 @@ sections:
 
           <ha-alert alert-type="{{ 'success' if s.performance_totale | float(0) >= 0 else 'error' }}" title="Performance totale : {{ eur(s.performance_totale) }}">Plus-value latente + plus-values réalisées + dividendes cumulés</ha-alert>
 
-          <sub>Cours : {{ state_attr(ns.e, 'source_cours') }} · mis à jour le {{ as_local(states[ns.e].last_updated).strftime('%d/%m à %H:%M') }}</sub>
           {% endif %}
 
   - type: grid
@@ -63,6 +62,13 @@ sections:
           {% set s = state_attr(ns.e, 'synthese') %}{% set divs = state_attr(ns.e, 'positions') | map(attribute='dividendes') | map('float', 0) | sum %}
 
           <ha-alert alert-type="{{ 'success' if s.plus_value_latente | float(0) >= 0 else 'error' }}" title="Encours total : {{ '{:,.0f}'.format(s.valeur | float(0)).replace(',', ' ') }} €">Plus-value latente <b>{{ '%+.0f' | format(s.plus_value_latente | float(0)) }} € ({{ '%+.1f' | format(s.plus_value_latente_pct | float(0)) }} %)</b> · jour <b>{{ '%+.2f' | format(s.variation_jour_pct | float(0)) }} %</b> · dividendes perçus sur ces lignes <b>{{ '%.0f' | format(divs) }} €</b></ha-alert>
+
+          {% set f = state_attr(ns.e, 'fichiers_mis_a_jour') %}
+          {% if f is none or (now() - as_datetime(f)).total_seconds() > 2 * 86400 %}
+          <ha-alert alert-type="warning" title="Fichiers JStock pas mis à jour depuis plus de 2 jours">Vérifiez la tâche planifiée et le journal %LOCALAPPDATA%\jstock_sync.log sur le PC.</ha-alert>
+
+          {% endif %}
+          <sub>Cours : {{ state_attr(ns.e, 'source_cours') }} · mis à jour le {{ as_local(states[ns.e].last_updated).strftime('%d/%m à %H:%M') }} · fichiers JStock reçus le {{ as_local(as_datetime(f)).strftime('%d/%m à %H:%M') if f else '?' }}</sub>
           {% endif %}
 
   - type: grid

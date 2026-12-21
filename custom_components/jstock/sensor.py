@@ -13,7 +13,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -85,6 +85,7 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     async_add_entities(JStockSummarySensor(coordinator, d) for d in SUMMARY_SENSORS)
+    async_add_entities([JStockFilesUpdatedSensor(coordinator)])
 
     known: set[str] = set()
 
@@ -183,6 +184,7 @@ class JStockSummarySensor(_Base):
                     "performance_totale": _r(data.summary.total_return),
                 },
                 "nombre_lignes": data.summary.positions_count,
+                "fichiers_mis_a_jour": data.files_updated.isoformat() if data.files_updated else None,
                 "cours_manquants": data.summary.missing_prices,
                 "dossier": self.coordinator.folder,
                 "source_cours": self.coordinator.quote_source,
@@ -259,3 +261,20 @@ class JStockPositionSensor(_Base):
             "variation_jour": _r(position.day_change_value),
             "source_cours": position.quote_source,
         }
+
+
+class JStockFilesUpdatedSensor(_Base):
+    """Date de la dernière copie des fichiers JStock : permet de repérer une copie en panne."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "files_updated"
+
+    def __init__(self, coordinator: JStockCoordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_files_updated"
+        self._attr_device_info = DeviceInfo(identifiers={self.portfolio_device})
+
+    @property
+    def native_value(self):
+        return self.coordinator.data.files_updated

@@ -90,7 +90,13 @@ async def test_choose_portfolio_and_options(hass, fixture_dir, tmp_path):
 
 async def test_dashboard_templates_render(hass, fixture_dir):
     """Les cartes Markdown du tableau de bord fourni s'affichent sans erreur."""
+    import os
+    import time
     from pathlib import Path
+
+    old = time.time() - 3 * 86400  # fichiers vieux de 3 jours : alerte attendue
+    for f in fixture_dir.iterdir():
+        os.utime(f, (old, old))
 
     import yaml
     from homeassistant.helpers.template import Template
@@ -109,6 +115,9 @@ async def test_dashboard_templates_render(hass, fixture_dir):
     assert "Synthèse" in rendered[0]
     assert 'title="Encours total : 11 825 €"' in rendered[1]
     assert "\n\n<ha-alert" in rendered[1]  # ligne vide : l'alerte ne colle pas au tableau
+    assert "fichiers JStock reçus le" in rendered[1]
+    assert "pas mis à jour depuis plus de 2 jours" in rendered[1]
+    assert "Cours :" not in rendered[0]
     assert 'title="Total des ventes : +580 € (+71.6 %)"' in rendered[2]
     assert "\n\n<ha-alert" in rendered[2]
     assert "Air Liquide SA" in rendered[1]
@@ -162,3 +171,18 @@ def test_view_file_matches_dashboard():
     full = yaml.safe_load((folder / "jstock.yaml").read_text())
     view = yaml.safe_load((folder / "jstock_view.yaml").read_text())
     assert full["views"][0] == view
+
+
+
+async def test_files_updated_sensor(hass, fixture_dir):
+    import os
+    import time
+
+    for f in fixture_dir.iterdir():
+        os.utime(f, (time.time(), time.time()))
+    await _setup(hass, fixture_dir.parent)
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.portefeuille_portefeuille_exemple_jstock_files_updated")
+    assert state is not None and state.state not in ("unknown", "unavailable")
+    value = hass.states.get("sensor.portefeuille_portefeuille_exemple_value")
+    assert value.attributes["fichiers_mis_a_jour"]

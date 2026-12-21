@@ -17,7 +17,7 @@ from __future__ import annotations
 import csv
 import json
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 BUY_FILE = "buyportfolio.csv"
@@ -123,6 +123,7 @@ class RawPortfolio:
     dividends: list[Dividend]
     deposits: list[Deposit]
     realtime: RealTimeInfo
+    files_updated: datetime | None = None  # date de modification du fichier le plus récent
 
 
 def _pairs(raw: list) -> dict:
@@ -203,7 +204,13 @@ def read_portfolio(folder: str | Path) -> RawPortfolio:
         Deposit(date=parse_date(row.get("Date", "")), amount=_num(row.get("Cash")))
         for row in _read_csv(folder / DEPOSIT_FILE)
     ]
+    mtimes = [
+        (folder / name).stat().st_mtime
+        for name in (BUY_FILE, SELL_FILE, DIVIDEND_FILE, DEPOSIT_FILE, REALTIME_FILE)
+        if (folder / name).exists()
+    ]
     return RawPortfolio(
+        files_updated=datetime.fromtimestamp(max(mtimes), tz=timezone.utc) if mtimes else None,
         buys=buys,
         sales=sales,
         dividends=dividends,
