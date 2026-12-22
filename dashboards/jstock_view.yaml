@@ -65,9 +65,9 @@ sections:
 
           {% set f = state_attr(ns.e, 'fichiers_mis_a_jour') %}
           {% if f is none %}
-              <ha-alert alert-type="info" title="Date des fichiers inconnue">Ce tableau de bord demande l'intégration JStock for HA en version 0.4.0 ou plus : mettez-la à jour dans HACS puis redémarrez Home Assistant.</ha-alert>
+          <ha-alert alert-type="info" title="Date des fichiers inconnue">Ce tableau de bord demande l'intégration JStock for HA en version 0.4.0 ou plus : mettez-la à jour dans HACS puis redémarrez Home Assistant.</ha-alert>
 
-              {% elif (now() - as_datetime(f)).total_seconds() > 2 * 86400 %}
+          {% elif (now() - as_datetime(f)).total_seconds() > 2 * 86400 %}
           <ha-alert alert-type="warning" title="Fichiers JStock pas mis à jour depuis plus de 2 jours">Vérifiez la tâche planifiée et le journal %LOCALAPPDATA%\jstock_sync.log sur le PC.</ha-alert>
 
           {% endif %}
