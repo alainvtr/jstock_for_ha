@@ -188,6 +188,7 @@ class JStockSummarySensor(_Base):
                 "derniere_operation": data.last_operation.isoformat() if data.last_operation else None,
                 "cours_manquants": data.summary.missing_prices,
                 "dossier": self.coordinator.folder,
+                "source_donnees": self.coordinator.source,
                 "source_cours": self.coordinator.quote_source,
             }
         if key == "realized_gain":

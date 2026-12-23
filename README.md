@@ -32,6 +32,13 @@ Téléphone (JStock) ──sauvegarde──▶ Google Drive (caché)
                                         cours Yahoo Finance ──▶ intégration « JStock »
 ```
 
+## Deux sources possibles
+
+* **Google Drive (sans PC)** : l'intégration lit directement la sauvegarde que
+  JStock Android dépose sur Google Drive. Voir [Source Google Drive](#source-google-drive).
+* **Dossier** : JStock PC importe la sauvegarde, un script copie les fichiers
+  vers Home Assistant (FTP ou Samba). C'est la méthode décrite ci-dessous.
+
 ## Installation
 
 ### 1. Copier les fichiers vers Home Assistant (PC Windows)
@@ -161,6 +168,44 @@ Deux fichiers au même contenu, au choix :
 
 Dans les deux cas, seul le graphique nomme un capteur : remplacez
 `sensor.portefeuille_my_portfolio_valeur` par le vôtre.
+
+## Source Google Drive
+
+La sauvegarde JStock est une archive `jstock-…-date=…zip` rangée dans le
+dossier caché « données d'application » de votre Google Drive. Elle contient
+les mêmes fichiers CSV, et son nom donne la date de la sauvegarde.
+
+Google ne laisse lire ce dossier qu'avec l'**identifiant OAuth de JStock**.
+L'intégration ne le contient pas : c'est vous qui le saisissez, pour accéder à
+**vos propres données**. Il figure dans le code source GPL de JStock PC, fichier
+[`src/assets/authentication/drive/client_secrets.json`](https://github.com/yccheok/jstock/blob/master/src/assets/authentication/drive/client_secrets.json)
+(valeurs `client_id` et `client_secret`).
+
+À savoir :
+* l'écran de connexion Google affichera « JStock » ;
+* l'accès est en lecture seule sur le dossier de JStock (`drive.appdata`), et
+  révocable à tout moment dans votre compte Google (Sécurité > Applications tierces) ;
+* si Google désactive un jour l'application JStock, cette source cessera de
+  fonctionner : il restera la source « Dossier ».
+
+**Installation** : Ajouter une intégration > JStock for HA > « Google Drive ».
+
+1. Collez l'ID client et le secret client.
+2. Ouvrez le lien proposé et connectez-vous avec le compte Google de vos
+   sauvegardes JStock. Google vous renvoie ensuite vers une page
+   `http://127.0.0.1:8765/?…code=…` qui ne s'affiche pas : c'est normal.
+   Copiez son adresse complète et collez-la dans Home Assistant.
+3. Choisissez le portefeuille (par exemple `France / My Portfolio`).
+
+L'intégration vérifie la sauvegarde à chaque mise à jour (15 minutes par défaut)
+et ne la télécharge que si elle a changé. La ligne grise du tableau de bord
+affiche alors « sauvegarde JStock du … », la date de votre dernière sauvegarde
+depuis Android. Si Google retire l'autorisation, Home Assistant propose de
+vous reconnecter (Paramètres > Appareils et services).
+
+Pour passer de la source « Dossier » à « Google Drive » : ajoutez l'intégration
+avec la source Google Drive, vérifiez-la, puis supprimez l'ancienne. Vous
+pouvez ensuite arrêter la tâche planifiée sur le PC.
 
 ## Capteurs créés
 

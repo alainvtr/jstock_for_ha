@@ -2,6 +2,20 @@
   "config": {
     "step": {
       "user": {
+        "title": "JStock data source",
+        "description": "Where should the integration read your portfolio from?",
+        "menu_options": {
+          "folder": "Folder (files copied from JStock PC)",
+          "drive": "Google Drive (JStock backup, no PC)"
+        }
+      },
+      "portfolio": {
+        "title": "Choose portfolio",
+        "data": {
+          "portfolio": "Portfolio"
+        }
+      },
+      "folder": {
         "title": "JStock portfolio",
         "description": "Folder where the copy script puts the JStock files. Each portfolio has its own subfolder, e.g. `{example}`. Enter the parent folder (`/share/jstock`): if it holds several portfolios you will pick one next.",
         "data": {
@@ -13,7 +27,24 @@
           "path": "Parent folder of the portfolios, or the folder of one portfolio."
         }
       },
-      "portfolio": {
+      "drive": {
+        "title": "Google Drive: credentials",
+        "description": "The JStock backup lives in a hidden Google Drive folder, readable only with the JStock app OAuth client. Paste JStock's client ID and secret here (file src/assets/authentication/drive/client_secrets.json in the GPL source of JStock PC). You use them to access your own data; see README.",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret",
+          "quote_source": "Price source",
+          "scan_interval": "Update interval"
+        }
+      },
+      "drive_auth": {
+        "title": "Google Drive: sign in",
+        "description": "1. Open this link and sign in with the Google account holding your JStock backups (the screen will say \"JStock\"):\n\n[Sign in to Google]({auth_url})\n\n2. Google sends you to a page that does not load (address starting with {redirect}): this is expected.\n3. Copy the full address of that page and paste it below.",
+        "data": {
+          "redirect_url": "Address of the landing page"
+        }
+      },
+      "drive_portfolio": {
         "title": "Choose portfolio",
         "data": {
           "portfolio": "Portfolio"
@@ -22,10 +53,15 @@
     },
     "error": {
       "folder_not_found": "This folder does not exist. Run the copy script on the PC first (see README), then retry.",
-      "no_portfolio": "No portfolio found: a buyportfolio.csv file is needed in this folder or a subfolder (e.g. /share/jstock/My Portfolio/). Run the copy script on the PC first."
+      "no_portfolio": "No portfolio found: a buyportfolio.csv file is needed in this folder or a subfolder (e.g. /share/jstock/My Portfolio/). Run the copy script on the PC first.",
+      "no_code": "No code found in this address. Copy the full address (it contains \"code=\").",
+      "auth_failed": "Google refused the sign-in (expired code or wrong credentials). Try again with the new link.",
+      "cannot_connect": "Cannot reach Google Drive. Try again later.",
+      "no_backup": "No JStock backup found on this Google Drive account."
     },
     "abort": {
-      "already_configured": "This portfolio is already configured."
+      "already_configured": "This portfolio is already configured.",
+      "reauth_successful": "New Google sign-in saved."
     }
   },
   "options": {

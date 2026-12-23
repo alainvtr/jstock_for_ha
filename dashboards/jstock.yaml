@@ -66,15 +66,15 @@ views:
 
               <ha-alert alert-type="{{ 'success' if s.plus_value_latente | float(0) >= 0 else 'error' }}" title="Encours total : {{ '{:,.0f}'.format(s.valeur | float(0)).replace(',', ' ') }} €">Plus-value latente <b>{{ '%+.0f' | format(s.plus_value_latente | float(0)) }} € ({{ '%+.1f' | format(s.plus_value_latente_pct | float(0)) }} %)</b> · jour <b>{{ '%+.2f' | format(s.variation_jour_pct | float(0)) }} %</b> · dividendes perçus sur ces lignes <b>{{ '%.0f' | format(divs) }} €</b></ha-alert>
 
-              {% set f = state_attr(ns.e, 'fichiers_mis_a_jour') %}
+              {% set f = state_attr(ns.e, 'fichiers_mis_a_jour') %}{% set src = state_attr(ns.e, 'source_donnees') %}
               {% if f is none %}
               <ha-alert alert-type="info" title="Date des fichiers inconnue">Ce tableau de bord demande l'intégration JStock for HA en version 0.4.0 ou plus : mettez-la à jour dans HACS puis redémarrez Home Assistant.</ha-alert>
 
-              {% elif (now() - as_datetime(f)).total_seconds() > 2 * 86400 %}
+              {% elif src != 'drive' and (now() - as_datetime(f)).total_seconds() > 2 * 86400 %}
               <ha-alert alert-type="warning" title="Fichiers JStock pas mis à jour depuis plus de 2 jours">Vérifiez la tâche planifiée et le journal %LOCALAPPDATA%\jstock_sync.log sur le PC.</ha-alert>
 
               {% endif %}
-              <sub>Cours : {{ state_attr(ns.e, 'source_cours') }} · mis à jour le {{ as_local(states[ns.e].last_updated).strftime('%d/%m à %H:%M') }} · fichiers JStock reçus le {{ as_local(as_datetime(f)).strftime('%d/%m à %H:%M') if f else '?' }}{% set op = state_attr(ns.e, 'derniere_operation') %}{% if op %} · dernière opération le {{ as_datetime(op).strftime('%d/%m/%Y') }}{% endif %}</sub>
+              <sub>Cours : {{ state_attr(ns.e, 'source_cours') }} · mis à jour le {{ as_local(states[ns.e].last_updated).strftime('%d/%m à %H:%M') }} · {{ 'sauvegarde JStock du' if src == 'drive' else 'fichiers JStock reçus le' }} {{ as_local(as_datetime(f)).strftime('%d/%m à %H:%M') if f else '?' }}{% set op = state_attr(ns.e, 'derniere_operation') %}{% if op %} · dernière opération le {{ as_datetime(op).strftime('%d/%m/%Y') }}{% endif %}</sub>
               {% endif %}
 
       - type: grid

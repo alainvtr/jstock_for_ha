@@ -2,6 +2,20 @@
   "config": {
     "step": {
       "user": {
+        "title": "Source des données JStock",
+        "description": "D'où l'intégration lit-elle votre portefeuille ?",
+        "menu_options": {
+          "folder": "Dossier (fichiers copiés depuis JStock PC)",
+          "drive": "Google Drive (sauvegarde JStock, sans PC)"
+        }
+      },
+      "portfolio": {
+        "title": "Choix du portefeuille",
+        "data": {
+          "portfolio": "Portefeuille"
+        }
+      },
+      "folder": {
         "title": "Portefeuille JStock",
         "description": "Dossier où le script de copie dépose les fichiers JStock. Chaque portefeuille a son sous-dossier, par exemple `{example}`. Indiquez le dossier parent (`/share/jstock`) : s'il contient plusieurs portefeuilles, vous choisirez ensuite lequel suivre.",
         "data": {
@@ -13,7 +27,24 @@
           "path": "Dossier parent des portefeuilles, ou directement le dossier d'un portefeuille."
         }
       },
-      "portfolio": {
+      "drive": {
+        "title": "Google Drive : identifiants",
+        "description": "La sauvegarde JStock est dans un dossier caché de Google Drive, lisible seulement avec l'identifiant OAuth de l'application JStock. Collez ici l'ID client et le secret client de JStock (fichier src/assets/authentication/drive/client_secrets.json du code source GPL de JStock PC). Vous les utilisez pour accéder à vos propres données ; voir le README.",
+        "data": {
+          "client_id": "ID client",
+          "client_secret": "Secret client",
+          "quote_source": "Source des cours",
+          "scan_interval": "Intervalle de mise à jour"
+        }
+      },
+      "drive_auth": {
+        "title": "Google Drive : connexion",
+        "description": "1. Ouvrez ce lien et connectez-vous avec le compte Google de vos sauvegardes JStock (l'écran indiquera « JStock ») :\n\n[Se connecter à Google]({auth_url})\n\n2. Google vous renvoie vers une page qui ne s'affiche pas (adresse commençant par {redirect}) : c'est normal.\n3. Copiez l'adresse complète de cette page depuis la barre d'adresse et collez-la ci-dessous.",
+        "data": {
+          "redirect_url": "Adresse de la page d'arrivée"
+        }
+      },
+      "drive_portfolio": {
         "title": "Choix du portefeuille",
         "data": {
           "portfolio": "Portefeuille"
@@ -22,10 +53,15 @@
     },
     "error": {
       "folder_not_found": "Ce dossier n'existe pas. Lancez d'abord le script de copie depuis le PC (voir le README), puis réessayez.",
-      "no_portfolio": "Aucun portefeuille trouvé : il faut un fichier buyportfolio.csv dans ce dossier ou dans un sous-dossier (ex. /share/jstock/My Portfolio/). Lancez d'abord le script de copie depuis le PC."
+      "no_portfolio": "Aucun portefeuille trouvé : il faut un fichier buyportfolio.csv dans ce dossier ou dans un sous-dossier (ex. /share/jstock/My Portfolio/). Lancez d'abord le script de copie depuis le PC.",
+      "no_code": "Aucun code trouvé dans cette adresse. Copiez l'adresse complète (elle contient « code= »).",
+      "auth_failed": "Google a refusé la connexion (code expiré ou identifiants incorrects). Réessayez avec le nouveau lien.",
+      "cannot_connect": "Impossible de joindre Google Drive. Réessayez plus tard.",
+      "no_backup": "Aucune sauvegarde JStock trouvée sur ce compte Google Drive."
     },
     "abort": {
-      "already_configured": "Ce portefeuille est déjà configuré."
+      "already_configured": "Ce portefeuille est déjà configuré.",
+      "reauth_successful": "Nouvelle connexion Google enregistrée."
     }
   },
   "options": {
