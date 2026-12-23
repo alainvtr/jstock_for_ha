@@ -116,6 +116,7 @@ async def test_dashboard_templates_render(hass, fixture_dir):
     assert 'title="Encours total : 11 825 €"' in rendered[1]
     assert "\n\n<ha-alert" in rendered[1]  # ligne vide : l'alerte ne colle pas au tableau
     assert "fichiers JStock reçus le" in rendered[1]
+    assert "dernière opération le 10/08/2026" in rendered[1]
     assert "pas mis à jour depuis plus de 2 jours" in rendered[1]
     assert "Cours :" not in rendered[0]
     assert 'title="Total des ventes : +580 € (+71.6 %)"' in rendered[2]

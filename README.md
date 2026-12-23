@@ -11,8 +11,9 @@ PRU et dividendes.
 
 JStock Android sauvegarde le portefeuille dans le dossier caché « données
 d'application » de Google Drive, que seule l'application JStock peut lire.
-On passe donc par **JStock PC**, qui recharge cette sauvegarde au démarrage
-et l'écrit en clair dans `%USERPROFILE%\.jstock\<version>\<pays>\portfolios\<nom>\` :
+On passe donc par **JStock PC** : quand vous y faites un **chargement depuis
+le cloud** (menu de JStock, à faire à la main après chaque sauvegarde depuis
+Android), il écrit le portefeuille en clair dans `%USERPROFILE%\.jstock\<version>\<pays>\portfolios\<nom>\` :
 
 | Fichier | Contenu |
 |---|---|
@@ -24,7 +25,7 @@ et l'écrit en clair dans `%USERPROFILE%\.jstock\<version>\<pays>\portfolios\<no
 
 ```
 Téléphone (JStock) ──sauvegarde──▶ Google Drive (caché)
-                                        │ au lancement
+                                        │ chargement manuel depuis le cloud
                                         ▼
                                    JStock PC ──FTP ou Samba──▶ HA : /share/jstock/<portefeuille>/
                                                               │
@@ -99,11 +100,12 @@ l'adresse que vous tapez dans le navigateur pour ouvrir HA).
    ```
    Si `homeassistant.local` ne répond pas : `-Destination "\\192.168.1.20\share\jstock"`.
 
-**Dans les deux cas**, ajoutez `-LaunchJStock` à `install_task.ps1` pour que la
-tâche ouvre JStock, le laisse recharger la sauvegarde Drive (90 s par défaut,
-`-WaitSeconds`), le ferme puis copie. Indiquez `-JStockExe` si JStock n'est pas
-dans `C:\Program Files\JStock\jstock.exe`. Le fichier
-`%LOCALAPPDATA%\jstock_sync.log` garde la trace de chaque copie.
+Le fichier `%LOCALAPPDATA%\jstock_sync.log` garde la trace de chaque copie.
+
+**Au quotidien** : après une modification sur Android et sa sauvegarde sur le
+Drive, faites « charger depuis le cloud » dans JStock PC. La tâche planifiée
+copiera ensuite les fichiers vers HA. JStock PC ne recharge pas le cloud tout
+seul au démarrage.
 
 **Où arrivent les fichiers.** Le script recrée dans Home Assistant un
 sous-dossier par portefeuille JStock, avec le même nom que dans JStock :

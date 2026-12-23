@@ -104,6 +104,7 @@ class PortfolioData:
     dividends_by_year: dict[int, float]
     sales: dict[str, ClosedTrade] = field(default_factory=dict)
     files_updated: datetime | None = None
+    last_operation: date | None = None  # achat, vente ou dividende le plus récent
 
 
 def _jstock_quotes(raw: RawPortfolio) -> dict[str, Quote]:
@@ -220,8 +221,10 @@ def build_portfolio(
             still_held=code in positions,
         )
 
+    op_dates = [x.date for x in (*raw.buys, *raw.sales, *raw.dividends) if x.date]
     return PortfolioData(
         files_updated=raw.files_updated,
+        last_operation=max(op_dates) if op_dates else None,
         sales=dict(sorted(sales.items(), key=lambda kv: kv[1].last_sale or date.min, reverse=True)),
         positions=positions,
         summary=summary,

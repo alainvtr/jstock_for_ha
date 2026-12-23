@@ -185,6 +185,7 @@ class JStockSummarySensor(_Base):
                 },
                 "nombre_lignes": data.summary.positions_count,
                 "fichiers_mis_a_jour": data.files_updated.isoformat() if data.files_updated else None,
+                "derniere_operation": data.last_operation.isoformat() if data.last_operation else None,
                 "cours_manquants": data.summary.missing_prices,
                 "dossier": self.coordinator.folder,
                 "source_cours": self.coordinator.quote_source,
