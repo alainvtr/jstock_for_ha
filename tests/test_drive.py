@@ -150,3 +150,34 @@ async def test_drive_dashboard_label(hass, aioclient_mock):
 def test_extract_code_variants():
     assert drive.extract_code("?code=abc") == "abc"
     assert drive.extract_code("http://127.0.0.1:8765/?code=4%2Fabc&scope=x") == "4/abc"
+
+
+async def test_dashboard_choice_between_two_sources(hass, aioclient_mock, fixture_dir):
+    """Deux intégrations : 'auto' affiche Google Drive, 'folder' force le dossier."""
+    import yaml
+    from homeassistant import config_entries
+    from homeassistant.helpers.template import Template
+
+    _mock_google(aioclient_mock)
+    result = await _drive_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"redirect_url": "?code=abc"})
+    await hass.config_entries.flow.async_configure(result["flow_id"], {"portfolio": "France / My Portfolio"})
+    result = await hass.config_entries.flow.async_init("jstock", context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "folder"})
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"path": str(fixture_dir), "quote_source": "jstock", "scan_interval": 15}
+    )
+    await hass.async_block_till_done()
+    assert len(hass.config_entries.async_entries("jstock")) == 2
+
+    dashboard = yaml.safe_load((Path(__file__).parents[1] / "dashboards" / "jstock.yaml").read_text())
+    cards = [c for sec in dashboard["views"][0]["sections"] for c in sec["cards"] if c["type"] == "markdown"]
+
+    def render(card, source):
+        content = card["content"].replace("set source = 'auto'", f"set source = '{source}'")
+        return Template(content, hass).async_render(parse_result=False)
+
+    assert "sauvegarde JStock du" in render(cards[1], "auto")
+    assert "fichiers JStock reçus le" in render(cards[1], "folder")
+    assert "Sopra Group" in render(cards[2], "auto") and "Sopra Group" in render(cards[2], "folder")
+    assert "Synthèse" in render(cards[0], "folder")

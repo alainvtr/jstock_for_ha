@@ -4,8 +4,10 @@
 # > « Nouveau tableau de bord à partir de zéro », ouvrez-le, menu ⋮ > Modifier
 # > menu ⋮ > Éditeur de configuration brute, puis collez ce fichier.
 #
-# Les deux cartes Markdown trouvent toutes seules le capteur du portefeuille :
-# rien à modifier. Seul le graphique du bas nomme un capteur : remplacez
+# Les cartes Markdown trouvent toutes seules le capteur du portefeuille : rien à
+# modifier. Si vous avez deux intégrations JStock (Dossier et Google Drive), elles
+# affichent Google Drive ; pour forcer l'autre, remplacez set source = 'auto' par
+# 'folder' dans chacune des trois cartes. Seul le graphique du bas nomme un capteur : remplacez
 # sensor.portefeuille_my_portfolio_valeur par le vôtre (Paramètres > Appareils
 # et services > JStock > Portefeuille ... > capteur « Valeur »).
 
@@ -23,8 +25,9 @@ views:
             grid_options:
               columns: full
             content: |
+              {% set source = 'auto' %}{# Portefeuille affiché : 'auto' (Google Drive s'il existe), 'drive' ou 'folder' #}
               {% set ns = namespace(e=none) %}
-              {% for e in integration_entities('jstock') if state_attr(e, 'synthese') %}{% set ns.e = e %}{% endfor %}
+              {% for e in integration_entities('jstock') if state_attr(e, 'synthese') %}{% set src_e = state_attr(e, 'source_donnees') or 'folder' %}{% if (source == 'auto' and (ns.e is none or src_e == 'drive')) or src_e == source %}{% set ns.e = e %}{% endif %}{% endfor %}
               {% if ns.e is none %}
               Aucun portefeuille JStock trouvé.
               {% else %}
@@ -54,8 +57,9 @@ views:
             grid_options:
               columns: full
             content: |
+              {% set source = 'auto' %}{# Portefeuille affiché : 'auto' (Google Drive s'il existe), 'drive' ou 'folder' #}
               {% set ns = namespace(e=none) %}
-              {% for e in integration_entities('jstock') if state_attr(e, 'positions') %}{% set ns.e = e %}{% endfor %}
+              {% for e in integration_entities('jstock') if state_attr(e, 'synthese') %}{% set src_e = state_attr(e, 'source_donnees') or 'folder' %}{% if (source == 'auto' and (ns.e is none or src_e == 'drive')) or src_e == source %}{% set ns.e = e %}{% endif %}{% endfor %}
               {% if ns.e is not none %}
               | Valeur | Qté | PRU | Cours | Jour | Montant | +/- value | Div. cumulés |
               |:---|---:|---:|---:|---:|---:|---:|---:|
@@ -84,8 +88,11 @@ views:
             grid_options:
               columns: full
             content: |
+              {% set source = 'auto' %}{# Portefeuille affiché : 'auto' (Google Drive s'il existe), 'drive' ou 'folder' #}
               {% set ns = namespace(e=none) %}
-              {% for e in integration_entities('jstock') if state_attr(e, 'ventes') is not none %}{% set ns.e = e %}{% endfor %}
+              {% for e in integration_entities('jstock') if state_attr(e, 'synthese') %}{% set src_e = state_attr(e, 'source_donnees') or 'folder' %}{% if (source == 'auto' and (ns.e is none or src_e == 'drive')) or src_e == source %}{% set ns.e = e %}{% endif %}{% endfor %}
+              {% set v = ns.e %}{% set ns.e = none %}
+              {% if v is not none %}{% for e in device_entities(device_id(v)) if state_attr(e, 'ventes') is not none %}{% set ns.e = e %}{% endfor %}{% endif %}
               {% if ns.e is not none and state_attr(ns.e, 'ventes') %}
               ### Ventes réalisées
               | Valeur | Qté | Revient | Vente | +/- value | Div. cumulés | Dernière vente |
