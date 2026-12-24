@@ -9,11 +9,9 @@ PRU et dividendes.
 
 ## Comment ça marche
 
-JStock Android sauvegarde le portefeuille dans le dossier caché « données
-d'application » de Google Drive, que seule l'application JStock peut lire.
-On passe donc par **JStock PC** : quand vous y faites un **chargement depuis
-le cloud** (menu de JStock, à faire à la main après chaque sauvegarde depuis
-Android), il écrit le portefeuille en clair dans `%USERPROFILE%\.jstock\<version>\<pays>\portfolios\<nom>\` :
+JStock Android sauvegarde le portefeuille sur Google Drive, dans le dossier
+caché « données d'application » : un fichier zip qui contient les fichiers
+du portefeuille.
 
 | Fichier | Contenu |
 |---|---|
@@ -23,25 +21,31 @@ Android), il écrit le portefeuille en clair dans `%USERPROFILE%\.jstock\<versio
 | `depositsummary.csv` | dépôts et retraits d'espèces |
 | `portfolio-real-time-info.json` | derniers cours vus par JStock |
 
-```
-Téléphone (JStock) ──sauvegarde──▶ Google Drive (caché)
-                                        │ chargement manuel depuis le cloud
-                                        ▼
-                                   JStock PC ──FTP ou Samba──▶ HA : /share/jstock/<portefeuille>/
-                                                              │
-                                        cours Yahoo Finance ──▶ intégration « JStock »
-```
+L'intégration peut récupérer ces fichiers de deux façons :
 
-## Deux sources possibles
+* **Google Drive (recommandé, sans PC)** : elle lit directement la dernière
+  sauvegarde sur Google Drive, avec les identifiants OAuth de JStock que vous
+  saisissez vous-même. Voir [Source Google Drive](#source-google-drive).
+* **Dossier** : JStock PC importe la sauvegarde (menu « chargement depuis le
+  cloud », à faire à la main), ce qui écrit les fichiers en clair dans
+  `%USERPROFILE%\.jstock\<version>\<pays>\portfolios\<nom>\` ; un script
+  Windows les copie ensuite vers Home Assistant (FTP ou Samba). C'est la
+  méthode décrite dans [Installation](#installation).
 
-* **Google Drive (sans PC)** : l'intégration lit directement la sauvegarde que
-  JStock Android dépose sur Google Drive. Voir [Source Google Drive](#source-google-drive).
-* **Dossier** : JStock PC importe la sauvegarde, un script copie les fichiers
-  vers Home Assistant (FTP ou Samba). C'est la méthode décrite ci-dessous.
+```
+                         ┌──────────── source Google Drive ────────────┐
+Téléphone (JStock) ──▶ Google Drive (caché)                             ▼
+                         │ chargement manuel                  intégration « JStock for HA »
+                         ▼                                              ▲     ▲
+                    JStock PC ──FTP ou Samba──▶ /share/jstock/<nom>/ ───┘     │
+                                   (source Dossier)          cours Yahoo Finance
+```
 
 ## Installation
 
-### 1. Copier les fichiers vers Home Assistant (PC Windows)
+### 1. Copier les fichiers vers Home Assistant (source Dossier seulement)
+
+> Avec la source Google Drive, passez directement à l'étape 2.
 
 Le script `tools\windows\sync_jstock.ps1` copie les fichiers vers le dossier
 `/share/jstock` de Home Assistant, au choix par **FTP** ou par **partage Windows (Samba)**.
