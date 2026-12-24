@@ -84,6 +84,7 @@ async def test_history_imported_as_statistics(hass, aioclient_mock, fixture_dir)
     assert value.attributes["statistique_historique"] == "jstock:valeur_portefeuille_exemple"
     assert "SOP.PA" in value.attributes["historique_approxime"]
     assert "AI.PA" not in value.attributes["historique_approxime"]
+    assert value.attributes["historique_etat"].startswith("terminé le")
 
     # Un second rafraîchissement le même jour ne retélécharge rien.
     calls = aioclient_mock.call_count
@@ -91,3 +92,26 @@ async def test_history_imported_as_statistics(hass, aioclient_mock, fixture_dir)
     await coordinator.async_refresh()
     await hass.async_block_till_done(wait_background_tasks=True)
     assert aioclient_mock.call_count == calls
+
+
+async def test_history_redone_if_statistic_missing(hass, aioclient_mock, fixture_dir):
+    """Cache « fait aujourd'hui » mais statistique effacée : on recalcule."""
+    from homeassistant.components.recorder.util import get_instance
+
+    aioclient_mock.get(re.compile(r"https://query1\.finance\.yahoo\.com/.*"), status=404)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "folder"})
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_PATH: str(fixture_dir.parent), CONF_QUOTE_SOURCE: QUOTE_SOURCE_JSTOCK, CONF_SCAN_INTERVAL: 15},
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    stat_id = "jstock:valeur_portefeuille_exemple"
+    get_instance(hass).async_clear_statistics([stat_id])
+    await get_instance(hass).async_block_till_done()
+
+    coordinator = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await coordinator.async_refresh()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await get_instance(hass).async_block_till_done()
+    assert await coordinator.history._statistic_exists()

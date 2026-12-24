@@ -190,6 +190,7 @@ class JStockSummarySensor(_Base):
                 "fichiers_mis_a_jour": data.files_updated.isoformat() if data.files_updated else None,
                 "statistique_historique": self.coordinator.history.statistic_id,
                 "historique_approxime": self.coordinator.history.approximated,
+                "historique_etat": self.coordinator.history.status,
                 "derniere_operation": data.last_operation.isoformat() if data.last_operation else None,
                 "cours_manquants": data.summary.missing_prices,
                 "dossier": self.coordinator.folder,

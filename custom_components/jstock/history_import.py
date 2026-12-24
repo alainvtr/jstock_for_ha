@@ -47,6 +47,17 @@ class HistoryImporter:
         self._data: dict | None = None
         self._running = False
         self.approximated: list[str] = []
+        self.status = "en attente"
+        self._listeners: list = []
+
+    def add_listener(self, callback) -> None:
+        """Appelé à chaque changement d'état du calcul (pour rafraîchir le capteur)."""
+        self._listeners.append(callback)
+
+    def _set_status(self, status: str) -> None:
+        self.status = status
+        for callback in self._listeners:
+            callback()
 
     async def _load(self) -> dict:
         if self._data is None:
@@ -54,7 +65,18 @@ class HistoryImporter:
             self._data.setdefault("closes", {})
             self._data.setdefault("unavailable", [])
             self.approximated = self._data.get("approximated", [])
+            if self._data.get("done_on"):
+                self.status = f"terminé le {self._data['done_on']}"
         return self._data
+
+    async def _statistic_exists(self) -> bool:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import get_metadata
+
+        metadata = await get_instance(self.hass).async_add_executor_job(
+            lambda: get_metadata(self.hass, statistic_ids={self.statistic_id})
+        )
+        return bool(metadata)
 
     async def async_needs_update(self, raw: RawPortfolio) -> bool:
         data = await self._load()
@@ -63,7 +85,11 @@ class HistoryImporter:
 
     def schedule(self, raw: RawPortfolio, current_prices: dict[str, float]) -> None:
         """Lance la mise à jour en tâche de fond si besoin (n'attend pas)."""
-        if self._running or "recorder" not in self.hass.config.components:
+        if self._running:
+            return
+        if "recorder" not in self.hass.config.components:
+            _LOGGER.debug("Historique JStock : recorder absent, rien à faire")
+            self.status = "recorder absent"
             return
         self._running = True
         self.hass.async_create_background_task(
@@ -72,10 +98,18 @@ class HistoryImporter:
 
     async def _run(self, raw: RawPortfolio, current_prices: dict[str, float]) -> None:
         try:
-            if await self.async_needs_update(raw):
+            needed = await self.async_needs_update(raw)
+            if not needed and not await self._statistic_exists():
+                _LOGGER.debug("Historique JStock : statistique %s absente, recalcul complet", self.statistic_id)
+                self._data.pop("imported_until", None)
+                needed = True
+            if needed:
                 await self._update(raw, current_prices)
-        except Exception:  # noqa: BLE001 - une erreur ici ne doit pas gêner le reste
+            else:
+                _LOGGER.debug("Historique JStock : déjà à jour aujourd'hui")
+        except Exception as err:  # noqa: BLE001 - une erreur ici ne doit pas gêner le reste
             _LOGGER.exception("Reconstitution de l'historique du portefeuille impossible")
+            self._set_status(f"erreur : {err}")
         finally:
             self._running = False
 
@@ -84,13 +118,17 @@ class HistoryImporter:
         today = dt_util.now().date()
         new_hash = history.transactions_hash(raw)
         full = data.get("hash") != new_hash or not data.get("imported_until")
+        _LOGGER.debug("Historique JStock : début du calcul (%s)", "complet" if full else "ajout")
+        self._set_status("en cours : cours Yahoo")
 
         await self._fetch_missing_closes(data, raw, today)
+        self._set_status("en cours : calcul et import")
 
         points, approximated = await self.hass.async_add_executor_job(
             history.build_series, raw, data["closes"], current_prices, today
         )
         if not points:
+            self._set_status("aucune opération à reconstituer")
             return
         if not full:
             since = date.fromisoformat(data["imported_until"]) - timedelta(days=REFRESH_DAYS)
@@ -110,6 +148,7 @@ class HistoryImporter:
             approximated=approximated,
         )
         await self._store.async_save(data)
+        self._set_status(f"terminé le {today.isoformat()}")
         _LOGGER.debug("Historique JStock : %s jours importés (%s)", len(points), "complet" if full else "ajout")
 
     async def _fetch_missing_closes(self, data: dict, raw: RawPortfolio, today: date) -> None:
@@ -134,8 +173,10 @@ class HistoryImporter:
                     _LOGGER.debug("Historique Yahoo indisponible pour %s : %s", code, err)
                     return
             if closes is None or (not closes and not cached):
+                _LOGGER.debug("Historique Yahoo absent pour %s : cours approximé", code)
                 unavailable.add(code)
                 return
+            _LOGGER.debug("Historique Yahoo pour %s : %s cours", code, len(closes))
             data["closes"].setdefault(code, {}).update(closes)
 
         await asyncio.gather(

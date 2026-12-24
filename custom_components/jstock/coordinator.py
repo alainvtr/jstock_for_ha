@@ -73,6 +73,7 @@ class JStockCoordinator(DataUpdateCoordinator[PortfolioData]):
         self.history = HistoryImporter(
             hass, entry.entry_id, entry.data.get(CONF_PORTFOLIO, "JStock"), self.source
         )
+        self.history.add_listener(self.async_update_listeners)
 
     @property
     def quote_source(self) -> str:
@@ -144,4 +145,6 @@ class JStockCoordinator(DataUpdateCoordinator[PortfolioData]):
         if self.config_entry.options.get(CONF_HISTORY, True):
             # Tâche de fond : calcul complet la première fois, puis un ajout par jour.
             self.history.schedule(raw, {c: p.price for c, p in data.positions.items() if p.price})
+        else:
+            self.history.status = "désactivé dans les options"
         return data
