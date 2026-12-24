@@ -7,7 +7,7 @@
 # Les cartes Markdown trouvent toutes seules le capteur du portefeuille : rien à
 # modifier. Si vous avez deux intégrations JStock (Dossier et Google Drive), elles
 # affichent Google Drive ; pour forcer l'autre, remplacez set source = 'auto' par
-# 'folder' dans chacune des trois cartes. Seul le graphique du bas nomme un capteur : remplacez
+# 'folder' dans chacune des trois cartes. Seuls les deux graphiques du bas nomment un capteur : remplacez
 # sensor.portefeuille_my_portfolio_valeur par le vôtre (Paramètres > Appareils
 # et services > JStock > Portefeuille ... > capteur « Valeur »).
 
@@ -116,3 +116,17 @@ views:
             hours_to_show: 720
             entities:
               - entity: sensor.portefeuille_my_portfolio_valeur
+          # Historique reconstitué depuis le premier achat (option de l'intégration,
+          # activée par défaut) : remplacez my_portfolio par le nom de votre
+          # portefeuille, avec le suffixe _drive pour la source Google Drive. L'attribut
+          # « statistique_historique » du capteur Valeur donne l'identifiant exact.
+          - type: statistics-graph
+            title: Historique du portefeuille
+            chart_type: line
+            period: month
+            days_to_show: 7300
+            stat_types:
+              - mean
+            hide_legend: true
+            entities:
+              - jstock:valeur_my_portfolio

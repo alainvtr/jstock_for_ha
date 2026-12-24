@@ -23,6 +23,7 @@ from .const import (
     CONF_PORTFOLIO,
     CONF_QUOTE_SOURCE,
     CONF_REFRESH_TOKEN,
+    CONF_HISTORY,
     CONF_SCAN_INTERVAL,
     CONF_SOURCE,
     DEFAULT_SCAN_INTERVAL,
@@ -31,6 +32,7 @@ from .const import (
     SOURCE_DRIVE,
     SOURCE_FOLDER,
 )
+from .history_import import HistoryImporter
 from .jstock_parser import JStockParseError, read_portfolio
 from .portfolio import PortfolioData, build_portfolio
 from .quotes import fetch_quotes
@@ -68,6 +70,9 @@ class JStockCoordinator(DataUpdateCoordinator[PortfolioData]):
         self._token_expires = 0.0
         self._backup_name: str | None = None
         self._backup: drive.Backup | None = None
+        self.history = HistoryImporter(
+            hass, entry.entry_id, entry.data.get(CONF_PORTFOLIO, "JStock"), self.source
+        )
 
     @property
     def quote_source(self) -> str:
@@ -135,4 +140,8 @@ class JStockCoordinator(DataUpdateCoordinator[PortfolioData]):
             if missing:
                 _LOGGER.debug("Cours JStock utilisés pour : %s", ", ".join(sorted(missing)))
 
-        return build_portfolio(raw, live, today=dt_util.now().date())
+        data = build_portfolio(raw, live, today=dt_util.now().date())
+        if self.config_entry.options.get(CONF_HISTORY, True):
+            # Tâche de fond : calcul complet la première fois, puis un ajout par jour.
+            self.history.schedule(raw, {c: p.price for c, p in data.positions.items() if p.price})
+        return data

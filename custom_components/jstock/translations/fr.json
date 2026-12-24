@@ -21,10 +21,12 @@
         "data": {
           "path": "Dossier",
           "quote_source": "Source des cours",
-          "scan_interval": "Intervalle de mise à jour"
+          "scan_interval": "Intervalle de mise à jour",
+          "history": "Reconstituer l'historique de la valeur (cours Yahoo)"
         },
         "data_description": {
-          "path": "Dossier parent des portefeuilles, ou directement le dossier d'un portefeuille."
+          "path": "Dossier parent des portefeuilles, ou directement le dossier d'un portefeuille.",
+          "history": "Calcule une fois la valeur du portefeuille jour par jour depuis le premier achat, puis ajoute un point par jour. Visible dans la carte Graphique statistique."
         }
       },
       "drive": {
@@ -34,7 +36,11 @@
           "client_id": "ID client",
           "client_secret": "Secret client",
           "quote_source": "Source des cours",
-          "scan_interval": "Intervalle de mise à jour"
+          "scan_interval": "Intervalle de mise à jour",
+          "history": "Reconstituer l'historique de la valeur (cours Yahoo)"
+        },
+        "data_description": {
+          "history": "Calcule une fois la valeur du portefeuille jour par jour depuis le premier achat, puis ajoute un point par jour. Visible dans la carte Graphique statistique."
         }
       },
       "drive_auth": {
@@ -70,7 +76,11 @@
         "title": "Options JStock",
         "data": {
           "quote_source": "Source des cours",
-          "scan_interval": "Intervalle de mise à jour"
+          "scan_interval": "Intervalle de mise à jour",
+          "history": "Reconstituer l'historique de la valeur (cours Yahoo)"
+        },
+        "data_description": {
+          "history": "Calcule une fois la valeur du portefeuille jour par jour depuis le premier achat, puis ajoute un point par jour. Visible dans la carte Graphique statistique."
         }
       }
     }

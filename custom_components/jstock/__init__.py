@@ -7,7 +7,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import DOMAIN
+from .const import CONF_PORTFOLIO, CONF_SOURCE, SOURCE_FOLDER
 from .coordinator import JStockConfigEntry, JStockCoordinator
+from .history_import import async_remove_history, statistic_id
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -63,3 +65,12 @@ def _remove_old_devices(hass: HomeAssistant, entry: JStockConfigEntry) -> None:
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if not device.identifiers & keep:
             registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: JStockConfigEntry) -> None:
+    """Retire le cache des cours historiques et la statistique reconstituée."""
+    await async_remove_history(
+        hass,
+        entry.entry_id,
+        statistic_id(entry.data.get(CONF_PORTFOLIO, "JStock"), entry.data.get(CONF_SOURCE, SOURCE_FOLDER)),
+    )

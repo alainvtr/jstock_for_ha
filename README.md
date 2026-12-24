@@ -151,6 +151,8 @@ Puis Paramètres > Appareils et services > Ajouter une intégration > **JStock f
 * **Source des cours** : *Yahoo Finance* (cours en direct, avec repli sur les
   cours JStock si Yahoo ne répond pas) ou *Derniers cours enregistrés par JStock*.
 * **Intervalle** : 15 minutes par défaut. Les fichiers sont relus à chaque fois.
+* **Reconstituer l'historique de la valeur** : activé par défaut, voir
+  [Historique depuis le premier achat](#historique-depuis-le-premier-achat).
 
 ### 3. Tableau de bord
 
@@ -166,8 +168,40 @@ Deux fichiers au même contenu, au choix :
   par défaut : crayon > « + » à droite des onglets > menu ⋮ > « Modifier en
   YAML », puis collez le fichier.
 
-Dans les deux cas, seul le graphique nomme un capteur : remplacez
-`sensor.portefeuille_my_portfolio_valeur` par le vôtre.
+Dans les deux cas, seuls les deux graphiques du bas nomment un capteur :
+remplacez `sensor.portefeuille_my_portfolio_valeur` par le vôtre, et
+`jstock:valeur_my_portfolio` par l'identifiant indiqué dans l'attribut
+« statistique_historique » du capteur Valeur (suffixe `_drive` pour la source
+Google Drive).
+
+### Historique depuis le premier achat
+
+Le graphique « Historique du portefeuille » montre la valeur du portefeuille
+mois par mois depuis votre premier achat, y compris la période où vous
+déteniez des actions vendues depuis. L'intégration la reconstitue :
+
+* elle rejoue vos achats (`buyportfolio.csv`) et vos ventes (`sellportfolio.csv`,
+  qui garde pour chaque lot vendu sa date et son prix d'achat) pour connaître
+  les quantités détenues chaque jour ;
+* elle multiplie par le cours de clôture du jour, récupéré sur Yahoo Finance
+  (week-ends et fériés : dernière clôture connue) ;
+* pour une action que Yahoo ne connaît plus (radiée, rachetée...), le cours
+  est approximé par une ligne droite entre ses prix connus : prix d'achat, prix
+  de vente, et cours actuel si vous la détenez encore. L'attribut
+  « historique_approxime » du capteur Valeur les liste.
+
+Le calcul complet n'a lieu qu'une fois, en tâche de fond, dès l'installation
+(une requête Yahoo par action, détenue ou vendue). Ensuite, un seul
+passage par jour ajoute les derniers jours ; il refait tout si vos opérations
+changent (achat, vente, correction). Les cours déjà téléchargés sont gardés
+dans `/config/.storage/jstock_history_*`. Afficher le tableau de bord ne
+déclenche aucun calcul ni aucune requête.
+
+Le résultat est une **statistique externe** de Home Assistant (un point par
+jour, quelques milliers de lignes dans la base) : elle ne dépend pas du recorder, donc une
+exclusion de `sensor.portefeuille_*` ne la gêne pas. Les devises multiples
+et les dividendes ne sont pas pris en compte : c'est la
+valeur des titres détenus, pas la performance.
 
 ## Source Google Drive
 

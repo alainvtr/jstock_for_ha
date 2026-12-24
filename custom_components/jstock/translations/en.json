@@ -21,10 +21,12 @@
         "data": {
           "path": "Folder",
           "quote_source": "Price source",
-          "scan_interval": "Update interval"
+          "scan_interval": "Update interval",
+          "history": "Rebuild the value history (Yahoo prices)"
         },
         "data_description": {
-          "path": "Parent folder of the portfolios, or the folder of one portfolio."
+          "path": "Parent folder of the portfolios, or the folder of one portfolio.",
+          "history": "Computes the daily portfolio value since the first purchase once, then adds one point per day. Shown by the statistics graph card."
         }
       },
       "drive": {
@@ -34,7 +36,11 @@
           "client_id": "Client ID",
           "client_secret": "Client secret",
           "quote_source": "Price source",
-          "scan_interval": "Update interval"
+          "scan_interval": "Update interval",
+          "history": "Rebuild the value history (Yahoo prices)"
+        },
+        "data_description": {
+          "history": "Computes the daily portfolio value since the first purchase once, then adds one point per day. Shown by the statistics graph card."
         }
       },
       "drive_auth": {
@@ -70,7 +76,11 @@
         "title": "Options JStock",
         "data": {
           "quote_source": "Price source",
-          "scan_interval": "Update interval"
+          "scan_interval": "Update interval",
+          "history": "Rebuild the value history (Yahoo prices)"
+        },
+        "data_description": {
+          "history": "Computes the daily portfolio value since the first purchase once, then adds one point per day. Shown by the statistics graph card."
         }
       }
     }

@@ -22,6 +22,7 @@ from .const import (
     CONF_PORTFOLIO,
     CONF_QUOTE_SOURCE,
     CONF_REFRESH_TOKEN,
+    CONF_HISTORY,
     CONF_SCAN_INTERVAL,
     CONF_SOURCE,
     DEFAULT_PATH,
@@ -58,6 +59,7 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
                     mode=selector.NumberSelectorMode.BOX,
                 )
             ),
+            vol.Required(CONF_HISTORY, default=defaults.get(CONF_HISTORY, True)): bool,
         }
     )
 
@@ -66,6 +68,7 @@ def _clean_options(user_input: dict[str, Any]) -> dict[str, Any]:
     return {
         CONF_QUOTE_SOURCE: user_input[CONF_QUOTE_SOURCE],
         CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+        CONF_HISTORY: bool(user_input.get(CONF_HISTORY, True)),
     }
 
 

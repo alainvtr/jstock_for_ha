@@ -5,7 +5,7 @@
 # > dans la fenêtre « Ajouter une vue », menu ⋮ > « Modifier en YAML »,
 # effacez le contenu et collez ce fichier, puis Enregistrer.
 #
-# Même contenu que jstock.yaml. Seul le graphique du bas nomme un capteur :
+# Même contenu que jstock.yaml. Seuls les deux graphiques du bas nomment un capteur :
 # remplacez sensor.portefeuille_my_portfolio_valeur par le vôtre.
 # Avec deux intégrations JStock (Dossier et Google Drive), les cartes affichent
 # Google Drive ; pour forcer l'autre, remplacez set source = 'auto' par 'folder'
@@ -114,3 +114,17 @@ sections:
         hours_to_show: 720
         entities:
           - entity: sensor.portefeuille_my_portfolio_valeur
+      # Historique reconstitué depuis le premier achat (option de l'intégration,
+      # activée par défaut) : remplacez my_portfolio par le nom de votre
+      # portefeuille, avec le suffixe _drive pour la source Google Drive. L'attribut
+      # « statistique_historique » du capteur Valeur donne l'identifiant exact.
+      - type: statistics-graph
+        title: Historique du portefeuille
+        chart_type: line
+        period: month
+        days_to_show: 7300
+        stat_types:
+          - mean
+        hide_legend: true
+        entities:
+          - jstock:valeur_my_portfolio
