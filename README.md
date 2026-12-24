@@ -224,9 +224,13 @@ Le capteur « Plus-values réalisées » porte en attribut l'historique des vent
 valeur (quantité, prix de revient, montant de vente, plus-value, dividendes perçus),
 y compris les actions entièrement vendues.
 
-**Pour chaque valeur détenue**, sur ce même appareil : cours, valeur,
-quantité, PRU, plus-value (€ et %), variation du jour %, dividendes cumulés
-(par exemple « Air Liquide SA – PRU »).
+**Pour chaque valeur détenue**, sur ce même appareil : le **cours** et la
+**valeur** (par exemple « Air Liquide SA – cours »). Six autres capteurs par
+valeur existent mais sont **désactivés par défaut** : quantité, PRU,
+plus-value (€ et %), variation du jour %, dividendes cumulés. Leurs valeurs
+restent dans les attributs du capteur « Valeur » du portefeuille, que le
+tableau de bord utilise. Activez-en un (Paramètres > Entités, filtre
+« désactivées ») si vous voulez son historique ou l'utiliser dans une automatisation.
 
 ## Calculs
 

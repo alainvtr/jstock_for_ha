@@ -40,6 +40,9 @@ class PositionDescription(SensorEntityDescription):
     # Statistiques long terme (une ligne par heure, jamais purgée) :
     # seulement pour le cours et la valeur, pour limiter la taille de la base.
     statistics: bool = False
+    # Les autres capteurs par action sont désactivés par défaut : leurs valeurs
+    # restent disponibles dans les attributs du capteur « Valeur » du portefeuille.
+    entity_registry_enabled_default: bool = False
 
 
 SUMMARY_SENSORS: tuple[SummaryDescription, ...] = (
@@ -58,8 +61,8 @@ SUMMARY_SENSORS: tuple[SummaryDescription, ...] = (
 )
 
 POSITION_SENSORS: tuple[PositionDescription, ...] = (
-    PositionDescription(key="price", translation_key="position_price", statistics=True, value_fn=lambda p: p.price),
-    PositionDescription(key="value", translation_key="position_value", statistics=True, value_fn=lambda p: p.value),
+    PositionDescription(key="price", translation_key="position_price", statistics=True, entity_registry_enabled_default=True, value_fn=lambda p: p.price),
+    PositionDescription(key="value", translation_key="position_value", statistics=True, entity_registry_enabled_default=True, value_fn=lambda p: p.value),
     PositionDescription(key="units", translation_key="position_units", kind="units", value_fn=lambda p: p.units),
     PositionDescription(key="pru", translation_key="position_pru", value_fn=lambda p: p.pru),
     PositionDescription(key="gain", translation_key="position_gain", value_fn=lambda p: p.gain),

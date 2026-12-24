@@ -58,9 +58,17 @@ async def test_full_setup(hass, fixture_dir):
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 1
 
-    pru = hass.states.get("sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost")
-    assert pru is not None, sorted(s.entity_id for s in hass.states.async_all())
-    assert float(pru.state) == 125.0
+    price = hass.states.get("sensor.portefeuille_portefeuille_exemple_air_liquide_sa_price")
+    assert price is not None, sorted(s.entity_id for s in hass.states.async_all())
+    assert float(price.state) == 170.0
+    # Capteurs secondaires par action : créés mais désactivés par défaut
+    assert hass.states.get("sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost") is None
+    from homeassistant.helpers import entity_registry as er
+
+    ent = er.async_get(hass).async_get("sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost")
+    assert ent is not None and ent.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    # 11 de synthèse actifs + fichiers + cours et valeur des 3 lignes
+    assert len(hass.states.async_all("sensor")) == 11 + 1 + 3 * 2
 
     div = hass.states.get("sensor.portefeuille_portefeuille_exemple_dividends_this_year")
     assert float(div.state) == 60
@@ -159,9 +167,7 @@ async def test_statistics_only_where_useful(hass, fixture_dir):
     with_stats = [s.entity_id for s in hass.states.async_all("sensor") if "state_class" in s.attributes]
     # 11 capteurs de synthèse actifs (espèces désactivé) + cours et valeur des 3 lignes
     assert len(with_stats) == 11 + 3 * 2, with_stats
-    assert "state_class" not in hass.states.get(
-        "sensor.portefeuille_portefeuille_exemple_air_liquide_sa_average_cost"
-    ).attributes
+
 
 
 def test_view_file_matches_dashboard():
@@ -189,3 +195,31 @@ async def test_files_updated_sensor(hass, fixture_dir):
     assert state is not None and state.state not in ("unknown", "unavailable")
     value = hass.states.get("sensor.portefeuille_portefeuille_exemple_value")
     assert value.attributes["fichiers_mis_a_jour"]
+
+
+
+async def test_migration_disables_secondary_sensors(hass, fixture_dir):
+    """Mise à jour depuis 0.5 : les capteurs secondaires existants sont désactivés une fois."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from homeassistant.helpers import entity_registry as er
+
+    folder = str(fixture_dir)
+    entry = MockConfigEntry(
+        domain=DOMAIN, version=1, minor_version=1,
+        data={CONF_PATH: folder, "portfolio": "x"},
+        options={CONF_QUOTE_SOURCE: QUOTE_SOURCE_JSTOCK, CONF_SCAN_INTERVAL: 15},
+        unique_id=folder,
+    )
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    pru = registry.async_get_or_create("sensor", DOMAIN, f"{entry.entry_id}_AI.PA_pru", config_entry=entry)
+    gain = registry.async_get_or_create("sensor", DOMAIN, f"{entry.entry_id}_AI.PA_gain", config_entry=entry)
+    price = registry.async_get_or_create("sensor", DOMAIN, f"{entry.entry_id}_AI.PA_price", config_entry=entry)
+    realized = registry.async_get_or_create("sensor", DOMAIN, f"{entry.entry_id}_realized_gain", config_entry=entry)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+    assert registry.async_get(pru.entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert registry.async_get(gain.entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert registry.async_get(price.entity_id).disabled_by is None
+    assert registry.async_get(realized.entity_id).disabled_by is None

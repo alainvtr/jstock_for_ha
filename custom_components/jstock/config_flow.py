@@ -73,6 +73,7 @@ class JStockConfigFlow(ConfigFlow, domain=DOMAIN):
     """Source « dossier » (fichiers copiés depuis le PC) ou « Google Drive »."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._folders: dict[str, Path] = {}
